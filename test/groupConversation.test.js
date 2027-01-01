@@ -35,3 +35,26 @@ test('changes response style based on current message tone', () => {
   assert.match(addressedReply({ ...base, text: '@pro_example_bot 😂😂', language: 'uz' }), /Hazilni tushundim/);
   assert.match(addressedReply({ ...base, text: '@pro_example_bot bu jiddiy muammo', language: 'uz' }), /hazilsiz yondashaman/);
 });
+
+
+test('matches a complete bot username with punctuation boundaries', () => {
+  assert.match(addressedReply({ ...base, text: '(@pro_example_bot), salom', language: 'uz' }), /Ha,/);
+  assert.equal(addressedReply({ ...base, text: '@pro_example_bot_extra salom', language: 'uz' }), null);
+});
+
+test('does not treat an email or URL substring as a bot mention', () => {
+  assert.equal(addressedReply({ ...base, text: 'mail@pro_example_bot salom', language: 'uz' }), null);
+  assert.equal(addressedReply({ ...base, text: 'https://site.test/@pro_example_bot salom', language: 'uz' }), null);
+});
+
+test('accepts Telegram mention entities and safely handles missing entities', () => {
+  const text = 'Salom, @pro_example_bot!';
+  const offset = text.indexOf('@');
+  assert.match(addressedReply({
+    ...base,
+    text,
+    mentionEntities: [{ type: 'mention', offset, length: '@pro_example_bot'.length }],
+    language: 'uz'
+  }), /Ha,/);
+  assert.equal(addressedReply({ ...base, text: '@pro_example_bot salom', mentionEntities: null }), null);
+});
