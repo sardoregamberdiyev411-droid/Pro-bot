@@ -425,6 +425,7 @@ export default async function (message) {
       { text: '🇬🇧 English', callback_data: 'lang:en' },
     ]],
   });
+  if (command === '/help' && isPrivate) return reply(chat.id, t(lang, 'helpCommands'), message.message_id);
   if (command === '/help') return reply(chat.id, t(lang, 'help'), message.message_id, {
     inline_keyboard: [
       [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
