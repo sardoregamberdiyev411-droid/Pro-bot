@@ -16,7 +16,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Egasi uchun shaxsiy admin statistikasi: umumiy foydalanuvchilar, guruhlar, guruh xabarlari, oxirgi 7 kunlik faollik, 30 kundan ortiq nofaol foydalanuvchilar va til taqsimoti.
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
 - Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa javoblar; username to‘liq mosligi tekshiriladi, email va URL ichidagi o‘xshash matnlar murojaat hisoblanmaydi.
-- Joriy xabardagi so‘zlar va belgilar asosida hazilona yoki jiddiy ohangni ajratish; matn saqlanmaydi.
+- Botga murojaat qilinganda salomlashish, hol-ahvol, minnatdorchilik, zerikish, kelishuv, e’tiroz, xayrlashuv va chaqiriqlarga uch tilda javob berish; faqat joriy xabar tahlil qilinadi, matn saqlanmaydi.\n- Joriy xabardagi so‘zlar va belgilar asosida hazilona yoki jiddiy ohangni ajratish; matn saqlanmaydi.
 - Guruhdagi bitta xabarda haddan tashqari ko‘p havola/belgilash, takroriy so‘z, belgilar oqimi yoki juda uzun matnni aniqlab, o‘chirmasdan ogohlantirish.
 - Guruh administratorlari uchun `/modstatus`, `/modon`, `/modoff` buyruqlari; huquq Telegram orqali tekshiriladi, tekshiruv xatosida buyruq rad etiladi.
 - `/hazil` orqali o‘zbek, rus va ingliz tillarida kunlik guruh hazili.
