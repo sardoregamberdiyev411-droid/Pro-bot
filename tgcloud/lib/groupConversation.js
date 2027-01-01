@@ -28,7 +28,7 @@ function hasBotMention(entities, text, username) {
     if (entity.type !== 'mention') return false;
     const mentioned = text.slice(entity.offset, entity.offset + entity.length);
     return mentioned.toLowerCase() === target;
-  }) || text.toLowerCase().includes(target);
+  }) || new RegExp(`(^|\\\\s)${target.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\  }) || text.toLowerCase().includes(target);')}\\\\b`, 'i').test(text);
 }
 
 export function addressedReply({ text, language = 'uz', botUsername, replyToBot = false, mentionEntities = [], firstName = 'do‘st' }) {
@@ -41,7 +41,7 @@ export function addressedReply({ text, language = 'uz', botUsername, replyToBot 
 
   if (/(salom|assalom|привет|здравствуй|hello|hi)\\b/u.test(normalized)) return pack.greeting(firstName);
   if (/(rahmat|tashakkur|спасибо|благодарю|thanks|thank you)\\b/u.test(normalized)) return pack.thanks;
-  if (/(zerik| скучно|надоело|bored|boring)/u.test(normalized)) return pack.bored;
+  if (/(zerik|скучно|надоело|bored|boring)/u.test(normalized)) return pack.bored;
   if (/[?؟]$/.test(text.trim()) || /(nima|qanday|nega|почему|как|что|what|why|how)\\b/u.test(normalized)) return pack.question;
   return pack.default;
 }
