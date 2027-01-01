@@ -153,7 +153,8 @@ export default async function (message) {
       return reply(chat.id, t(userLanguage, 'groupAdminPanel',
         settings?.language || 'uz',
         settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
-        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON'), message.message_id, {
+        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON',
+        settings?.autoMuteEnabled === 1 ? 'ON' : 'OFF'), message.message_id, {
         inline_keyboard: [[
           { text: settings?.autoEventsEnabled === 0 ? '▶️ Tadbirlarni yoqish' : '⏸ Tadbirlarni o‘chirish', callback_data: settings?.autoEventsEnabled === 0 ? 'events:on' : 'events:off' },
         ]],
