@@ -1,0 +1,92 @@
+import { api, db } from 'sdk';
+import { sql, eq } from 'sdk/db';
+import { users, chats } from '../schema.js';
+import { OWNER_USER_ID } from '../lib/config.js';
+import { languageOf, t } from '../lib/i18n.js';
+
+function commandOf(text = '') {
+  const first = text.trim().split(/\\s+/, 1)[0] || '';
+  return first.split('@')[0].toLowerCase();
+}
+
+async function reply(chatId, text, replyToMessageId) {
+  await api.sendMessage({
+    chat_id: chatId,
+    text,
+    ...(replyToMessageId ? { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true } : {}),
+  });
+}
+
+export default async function (message) {
+  if (!message?.chat || !message?.from || message.from.is_bot) return;
+
+  const chat = message.chat;
+  const sender = message.from;
+  const text = typeof message.text === 'string' ? message.text : '';
+  const command = commandOf(text);
+  const isPrivate = chat.type === 'private';
+
+  // Persist counters and minimal metadata only; never store message text.
+  await db.insert(users).values({
+    tgId: sender.id,
+    firstName: sender.first_name || '',
+    username: sender.username || null,
+    language: languageOf(sender.language_code?.slice(0, 2)),
+    messagesCount: 1,
+  }).onConflictDoUpdate({
+    target: users.tgId,
+    set: {
+      firstName: sender.first_name || '',
+      username: sender.username || null,
+      messagesCount: sql`${users.messagesCount} + 1`,
+      lastSeenAt: new Date(),
+    },
+  }).run();
+
+  await db.insert(chats).values({
+    chatId: chat.id,
+    type: chat.type,
+    title: chat.title || chat.first_name || '',
+    messagesCount: 1,
+  }).onConflictDoUpdate({
+    target: chats.chatId,
+    set: {
+      type: chat.type,
+      title: chat.title || chat.first_name || '',
+      messagesCount: sql`${chats.messagesCount} + 1`,
+      lastSeenAt: new Date(),
+    },
+  }).run();
+
+  if (!text.startsWith('/')) return;
+  const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
+  const lang = languageOf(user?.language);
+
+  if (command === '/start') return reply(chat.id, t(lang, 'start'), message.message_id);
+  if (command === '/help') return reply(chat.id, t(lang, 'help'), message.message_id);
+
+  if (command === '/profile') {
+    if (!isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'profile', user), message.message_id);
+  }
+
+  if (command === '/lang') {
+    if (!isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const requested = text.trim().split(/\\s+/)[1]?.toLowerCase();
+    if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
+    await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
+    return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/admin') {
+    if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) {
+      return reply(chat.id, t(lang, 'adminOnly'));
+    }
+    const stats = {
+      users: await db.$count(users),
+      groups: await db.$count(chats),
+      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).get())?.total || 0,
+    };
+    return reply(chat.id, t(lang, 'stats', stats));
+  }
+}
