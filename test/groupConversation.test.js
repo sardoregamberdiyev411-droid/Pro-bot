@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { addressedReply } from '../tgcloud/lib/groupConversation.js';
+import { addressedReply, classifyTone } from '../tgcloud/lib/groupConversation.js';
 
 const base = { botUsername: 'pro_example_bot' };
 
@@ -23,4 +23,15 @@ test('uses Russian and English response packs', () => {
 
 test('does not respond when bot username is not configured', () => {
   assert.equal(addressedReply({ text: '@pro_example_bot salom', language: 'uz' }), null);
+});
+
+test('detects playful and serious tone without retaining message text', () => {
+  assert.equal(classifyTone('Bu juda kulgili 😂'), 'playful');
+  assert.equal(classifyTone('Bu muhim masala'), 'serious');
+  assert.equal(classifyTone('Bugun uchrashamiz'), 'neutral');
+});
+
+test('changes response style based on current message tone', () => {
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot 😂😂', language: 'uz' }), /Hazilni tushundim/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot bu jiddiy muammo', language: 'uz' }), /hazilsiz yondashaman/);
 });
