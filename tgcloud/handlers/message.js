@@ -5,6 +5,7 @@ import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
+import { quizQuestion } from '../lib/quiz.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -186,6 +187,20 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/quiz') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const quiz = quizQuestion(lang, Math.floor(Date.now() / 86400000));
+    return api.sendPoll({
+      chat_id: chat.id,
+      question: quiz.question,
+      options: quiz.options.map((option) => ({ text: option })),
+      type: 'quiz',
+      correct_option_id: quiz.correct,
+      explanation: quiz.explanation,
+      is_anonymous: true,
+    });
   }
 
   if (command === '/pulse') {
