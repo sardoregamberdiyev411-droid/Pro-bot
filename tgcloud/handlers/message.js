@@ -158,7 +158,7 @@ export default async function (message) {
     }
   }
 
-  if (!isPrivate && text && message.reply_to_message?.from?.is_bot === true
+  if (!isPrivate && text && BOT_USERNAME && message.reply_to_message?.from?.is_bot === true
     && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase()
     && message.reply_to_message?.text?.startsWith('🧩 ')) {
     const today = Math.floor(Date.now() / 86400000);
