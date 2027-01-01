@@ -92,3 +92,11 @@ export const groupWarnings = table('group_warnings', {
   count: integer('count').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 }, (t) => ({ groupUserIdx: index('idx_group_warnings_chat_user').on(t.chatId, t.userId) }));
+
+
+// One active multi-stage strategic game per group. Votes are per-stage user choices.
+export const groupGames = table('group_games', {
+  chatId: integer('chat_id').primaryKey(),
+  state: text('state').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+});
