@@ -4,7 +4,7 @@ import { t } from '../tgcloud/lib/i18n.js';
 
 test('group administration controls are translated in every supported language', () => {
   for (const language of ['uz', 'ru', 'en']) {
-    assert.match(t(language, 'help'), /menu/i);
+    assert.match(t(language, 'help'), /📌/);
     assert.doesNotMatch(t(language, 'help'), /\/events/);
     assert.match(t(language, 'groupAdminPanel', 'uz', 'ON', 'ON', 'ON'), /group management|guruh boshqaruvi|управление группой/i);
     assert.ok(t(language, 'groupAdminOnly'));
@@ -25,7 +25,7 @@ test('group administration controls are translated in every supported language',
 
 test('hidden group message feature is documented in all supported languages', () => {
   for (const language of ['uz', 'ru', 'en']) {
-    assert.ok(t(language, 'help').includes('/sir'));
+    assert.ok(t(language, 'helpCommands').includes('/sir'));
     assert.ok(t(language, 'hiddenUsage'));
     assert.ok(t(language, 'hiddenStartSender'));
     assert.ok(t(language, 'hiddenStartRecipient'));
