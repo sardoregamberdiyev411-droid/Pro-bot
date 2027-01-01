@@ -336,9 +336,11 @@ export default async function (message) {
 
   const repliedToChainMessage = message.reply_to_message?.from?.is_bot === true
     && (message.reply_to_message?.text?.startsWith('🔗 So‘z zanjiri boshlandi!')
-      || message.reply_to_message?.text?.startsWith('✅ ')
+      || (message.reply_to_message?.text?.startsWith('✅ ')
+        && (message.reply_to_message.text.includes('Keyingi harf:')
+          || message.reply_to_message.text.includes('Следующая буква:')
+          || message.reply_to_message.text.includes('Next letter:')))
       || message.reply_to_message?.text?.startsWith('🔗 Игра в цепочку слов началась!')
-      || message.reply_to_message?.text?.startsWith('✅ ')
       || message.reply_to_message?.text?.startsWith('🔗 Word chain started!'));
   if (!isPrivate && text && !text.startsWith('/') && repliedToChainMessage) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
