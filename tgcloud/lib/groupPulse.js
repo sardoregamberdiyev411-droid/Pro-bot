@@ -1,18 +1,18 @@
 const lines = {
   uz: [
-    "Bu guruh hozir jim rejimda. Kim birinchi bo‘lib suhbatni boshlaydi?",
-    "Guruh uyg‘oq: xabarlar ketma-ketligi to‘xtamayapti.",
-    "Bugun guruhda faollik bor. Suhbatni davom ettiring, lekin spamga aylantirmang."
+    "Guruhning umumiy faollik hisoblagichi hali past. Kim suhbatni boshlab beradi?",
+    "Guruhda faollik sezilarli. Suhbat yaxshi ketmoqda.",
+    "Guruhda xabarlar ko‘p. Hazil yaxshi, spam esa shart emas."
   ],
   ru: [
-    "В группе сейчас тихо. Кто первым начнёт разговор?",
-    "Группа проснулась: сообщения идут одно за другим.",
-    "Сегодня активность есть. Продолжайте общение, но без спама."
+    "Общий счётчик активности группы пока невысокий. Кто начнёт разговор?",
+    "В группе заметная активность. Разговор идёт хорошо.",
+    "В группе много сообщений. Шутки — да, спам — нет."
   ],
   en: [
-    "The group is quiet right now. Who will start the conversation?",
-    "The group is awake: messages are coming in steadily.",
-    "There is activity today. Keep the conversation going without spamming."
+    "The group's overall activity count is still low. Who will start the conversation?",
+    "The group has noticeable activity. The conversation is moving.",
+    "There are lots of messages in the group. Jokes are fine; spam is not."
   ]
 };
 
