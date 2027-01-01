@@ -29,3 +29,10 @@ export const groupRateLimits = table('group_rate_limits', {
   messageCount: integer('message_count').notNull().default(0),
   lastWarningAt: integer('last_warning_at').notNull().default(0),
 });
+
+// Per-group moderation switches; absent rows keep safe default behavior enabled.
+export const groupSettings = table('group_settings', {
+  chatId: integer('chat_id').primaryKey(),
+  moderationEnabled: integer('moderation_enabled').notNull().default(1),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
+});
