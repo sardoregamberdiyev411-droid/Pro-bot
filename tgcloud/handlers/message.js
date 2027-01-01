@@ -498,13 +498,17 @@ export default async function (message) {
       currentWord: startWord,
       usedWords: JSON.stringify([startWord]),
       lastUserId: sender.id,
+      promptMessageId: 0,
       turnCount: 0,
       updatedAt: now,
     }).onConflictDoUpdate({
       target: groupWordChains.chatId,
-      set: { currentWord: startWord, usedWords: JSON.stringify([startWord]), lastUserId: sender.id, turnCount: 0, updatedAt: now },
+      set: { currentWord: startWord, usedWords: JSON.stringify([startWord]), lastUserId: sender.id, promptMessageId: 0, turnCount: 0, updatedAt: now },
     }).run();
-    return reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord, lang)), message.message_id);
+    const sent = await reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord, lang)), message.message_id);
+    await db.update(groupWordChains).set({ promptMessageId: sent?.message_id || sent?.result?.message_id || 0 })
+      .where(eq(groupWordChains.chatId, chat.id)).run();
+    return;
   }
 
   if (command === '/zanjirstop') {
@@ -512,7 +516,7 @@ export default async function (message) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
-    await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
+    await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', promptMessageId: 0, updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
     return reply(chat.id, t(lang, 'wordChainStopped'), message.message_id);
   }
 
