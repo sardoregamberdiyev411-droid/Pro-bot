@@ -10,7 +10,7 @@ import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
 import { dailyDebate } from '../lib/debate.js';
-import { addWordToHistory, dailyStartWord, hasWordBeenUsed, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
+import { addWordToHistory, dailyStartWord, hasWordBeenUsed, isExpectedWordChainReply, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
@@ -401,7 +401,7 @@ export default async function (message) {
   const repliedToChainMessage = message.reply_to_message?.from?.is_bot === true;
   if (!isPrivate && text && !text.startsWith('/') && repliedToChainMessage) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
-    if (game && Number(game.promptMessageId || 0) === Number(message.reply_to_message.message_id)) {
+    if (isExpectedWordChainReply(game, message.reply_to_message.message_id)) {
       const lang = groupLanguage;
       if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
