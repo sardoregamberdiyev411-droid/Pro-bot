@@ -94,6 +94,12 @@ export function gameDefinition(language, kind) {
   return TEXT[lang][kind] || null;
 }
 
+export function shouldStartAutomaticGame(lastStartedAt, now, activeGame = null) {
+  if (now - Number(lastStartedAt || 0) < 30 * 60) return false;
+  if (activeGame?.status === 'active' && now - Number(activeGame.updatedAt || 0) < 30 * 60) return false;
+  return true;
+}
+
 export function startGroupGame(language, kind) {
   if (!gameDefinition(language, kind)) return null;
   return { kind, stage: 0, votes: {}, path: [], status: 'active' };
