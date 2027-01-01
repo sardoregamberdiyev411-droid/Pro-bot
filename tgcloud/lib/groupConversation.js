@@ -2,6 +2,11 @@ const replies = {
   uz: {
     greeting: (name) => 'Ha, ' + name + ', eshitaman. Nima gap?',
     thanks: 'Arzimaydi. Yana xizmatdaman.',
+    howAreYou: 'Yaxshi, guruhdagi vaziyatni kuzatyapman. Sizlarda nima yangilik?',
+    agree: 'Demak, bu fikrga qo‘shiluvchilar bor. Boshqa qarash ham bormi?',
+    disagree: 'Qarama-qarshi fikr ham bo‘lishi mumkin. Dalil bilan gaplashsak, bahs qiziqroq bo‘ladi.',
+    challenge: 'Qabul qilindi. Qoidani aniq ayting — baholash mezoni hammaga bir xil bo‘lsin.',
+    bye: 'Ko‘rishguncha! Suhbat davom etsa, shu yerdaman.',
     bored: 'Unda guruhdagilar jimlik rekordini yangilamasin — kimda qiziq mavzu bor?',
     question: 'Savolni tashlang, birga aniqlashtiramiz.',
     playful: 'Hazilni tushundim. Davomini ham eshitamizmi yoki shu joyida afsona bo‘lib qolsinmi? 😄',
@@ -11,6 +16,11 @@ const replies = {
   ru: {
     greeting: (name) => 'Да, ' + name + ', слушаю. Что случилось?',
     thanks: 'Не за что. Обращайтесь.',
+    howAreYou: 'Всё в порядке, слежу за беседой. Что нового у вас?',
+    agree: 'Похоже, есть согласные. А какие есть другие мнения?',
+    disagree: 'Может быть и другая точка зрения. Давайте обсуждать аргументы, а не людей.',
+    challenge: 'Вызов принят. Сначала уточним правила и одинаковые условия для всех.',
+    bye: 'До встречи! Если разговор продолжится, я здесь.',
     bored: 'Тогда пусть группа прервёт режим тишины — у кого есть интересная тема?',
     question: 'Задавайте вопрос, попробуем разобраться.',
     playful: 'Шутку понял. Продолжение будет или оставим это легендой? 😄',
@@ -20,6 +30,11 @@ const replies = {
   en: {
     greeting: (name) => 'Yes, ' + name + ", I'm listening. What's up?",
     thanks: 'You’re welcome. Happy to help.',
+    howAreYou: 'Doing fine, keeping up with the chat. What’s new with everyone?',
+    agree: 'Looks like some people agree. What are the other viewpoints?',
+    disagree: 'There may be another perspective. Let’s discuss the arguments, not the people.',
+    challenge: 'Challenge accepted. Let’s make the rules and conditions clear for everyone first.',
+    bye: 'See you! I’ll be here if the conversation continues.',
     bored: 'Someone break the silence — who has an interesting topic?',
     question: 'Send the question and we can work through it.',
     playful: 'Joke received. Is there a sequel, or should this become group lore? 😄',
@@ -67,6 +82,11 @@ export function addressedReply({ text, language = 'uz', botUsername, replyToBot 
 
   if (/(salom|assalom|привет|здравствуй|hello|hi)\b/u.test(normalized)) return pack.greeting(firstName);
   if (/(rahmat|tashakkur|спасибо|благодарю|thanks|thank you)\b/u.test(normalized)) return pack.thanks;
+  if (/(qalaysan|qalesan|ishlar qalay|как дела|как ты|how are you|how's it going)/u.test(normalized)) return pack.howAreYou;
+  if (/(xayr|ko‘rishguncha|до свидания|пока|goodbye|see you)/u.test(normalized)) return pack.bye;
+  if (/(qo‘shilaman|qo'shilaman|to‘g‘ri aytding|согласен|согласна|верно|agreed|i agree|that's right)/u.test(normalized)) return pack.agree;
+  if (/(qo‘shilmayman|qo'shilmayman|noto‘g‘ri|не согласен|не согласна|неправильно|disagree|i disagree)/u.test(normalized)) return pack.disagree;
+  if (/(challenge|челлендж|bahs|bahslashamiz|давай спор|prove it|isbotla)/u.test(normalized)) return pack.challenge;
   if (/(zerik|скучно|надоело|bored|boring)/u.test(normalized)) return pack.bored;
   if (/[?؟]$/.test(text.trim()) || /(nima|qanday|nega|почему|как|что|what|why|how)\b/u.test(normalized)) return pack.question;
 
