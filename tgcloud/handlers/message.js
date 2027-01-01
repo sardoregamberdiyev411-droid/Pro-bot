@@ -229,7 +229,7 @@ export default async function (message) {
       replyToBot: message.reply_to_message?.from?.is_bot === true
         && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase(),
       mentionEntities: message.entities || [],
-      firstName: (sender.first_name || 'do‘st').replace(/[\\r\\n]+/g, ' ').slice(0, 40),
+      firstName: (sender.first_name || 'do‘st').replace(/[\r\n]+/g, ' ').slice(0, 40),
     });
     if (response) return reply(chat.id, response, message.message_id);
   }
@@ -257,7 +257,7 @@ export default async function (message) {
         turnCount: turns,
         updatedAt: now,
       }).where(eq(groupWordChains.chatId, chat.id)).run();
-      const safeName = (sender.first_name || 'User').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+      const safeName = (sender.first_name || 'User').replace(/[\r\n]+/g, ' ').slice(0, 40);
       return reply(chat.id, t(lang, 'wordChainMove', safeName, move.word, nextLetter, turns), message.message_id);
     }
   }
