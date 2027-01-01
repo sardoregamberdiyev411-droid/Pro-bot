@@ -56,5 +56,5 @@ test('accepts Telegram mention entities and safely handles missing entities', ()
     mentionEntities: [{ type: 'mention', offset, length: '@pro_example_bot'.length }],
     language: 'uz'
   }), /Ha,/);
-  assert.equal(addressedReply({ ...base, text: '@pro_example_bot salom', mentionEntities: null }), null);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot salom', mentionEntities: null }), /Ha,/);
 });
