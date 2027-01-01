@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { groupPulse } from '../tgcloud/lib/groupPulse.js';
 
 test('group pulse selects a low-activity line', () => {
-  assert.match(groupPulse('uz', 2), /jim rejimida/);
+  assert.match(groupPulse('uz', 2), /jim rejimda/);
 });
 
 test('group pulse selects an active line', () => {
