@@ -183,7 +183,7 @@ export default async function (query) {
           set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, turnCount: 0, updatedAt: now },
         }).run();
         const letter = requiredFirstLetter(word);
-        await api.sendMessage({ chat_id: chatId, text: `🔗 ${language === 'uz' ? 'So‘z zanjiri boshlandi' : language === 'ru' ? 'Цепочка слов началась' : 'Word chain started'}: ${word}. ${language === 'uz' ? 'Keyingi so‘z' : language === 'ru' ? 'Следующее слово' : 'Next word'}: “${letter}”.` });
+        await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, letter) });
       }
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
     } catch {
