@@ -12,8 +12,6 @@ const MESSAGES = {
     rules: 'Guruh qoidalari:\n• Bir-biringizga hurmat bilan munosabatda bo‘ling.\n• Spam va takroriy reklama yubormang.\n• Shaxsiy ma’lumotlarni ruxsatsiz tarqatmang.\n• Hazil kamsitish yoki ta’qibga aylanmasin.',
     activityNoMembers: 'Hali guruh faolligi yig‘ilmadi.',
     activityLeaderboard: (lines) => `📊 Guruhdagi eng faol a’zolar:\\n${lines}`,
-    activityNoMembers: 'Пока нет данных об активности участников.',
-    activityLeaderboard: (lines) => `📊 Самые активные участники группы:\\n${lines}`,
     riddleCorrect: (answer) => `To‘g‘ri! Javob: ${answer}. 🎉`,
     riddleTryAgain: 'Bu javob emas. Topishmoqqa javob berish uchun bot yuborgan savolga javob yozing.',
     riddleAlreadyScored: 'Bugungi topishmoq uchun ballingiz avval hisoblangan. Ertaga yana urinib ko‘ring.',
