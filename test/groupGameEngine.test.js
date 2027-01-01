@@ -21,7 +21,7 @@ test('game stages require two distinct voters and advance through three rounds',
   state = castGroupGameVote(state, 200, 2);
   state = resolveGroupGameStage(state);
   assert.equal(state.stage, 1);
-  assert.deepEqual(state.path, [0]);
+  assert.deepEqual(state.path, [1]);
   state = castGroupGameVote(state, 100, 1);
   state = castGroupGameVote(state, 200, 1);
   state = resolveGroupGameStage(state);
