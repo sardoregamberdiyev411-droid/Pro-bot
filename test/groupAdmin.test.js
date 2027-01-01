@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { t } from '../tgcloud/lib/i18n.js';
+import { normalizeCommand } from '../tgcloud/lib/localizedCommands.js';
 
 test('group administration controls are translated in every supported language', () => {
   for (const language of ['uz', 'ru', 'en']) {
@@ -48,4 +49,20 @@ test('interactive menu sections and controls are translated in every language', 
     }
     assert.match(t(language, 'help'), /📌/);
   }
+});
+
+test('top-level commands open grouped sections in each selected language', () => {
+  const expected = {
+    uz: { '/oyin': '/games', '/guruh': '/groupmenu', '/profil': '/profile', '/reyting': '/reyting', '/sir': '/sir', '/yordam': '/help', '/til': '/lang' },
+    ru: { '/igra': '/games', '/gruppa': '/groupmenu', '/profil': '/profile', '/reiting': '/reyting', '/sekret': '/sir', '/pomosh': '/help', '/yazyk': '/lang' },
+    en: { '/game': '/games', '/group': '/groupmenu', '/profile': '/profile', '/rating': '/reyting', '/secret': '/sir', '/help': '/help', '/language': '/lang' },
+  };
+  for (const [language, commands] of Object.entries(expected)) {
+    for (const [input, canonical] of Object.entries(commands)) {
+      assert.equal(normalizeCommand(input, language), canonical, language + ' ' + input);
+    }
+  }
+  assert.equal(normalizeCommand('/oyinlar', 'uz'), '/games');
+  assert.equal(normalizeCommand('/igry', 'ru'), '/games');
+  assert.equal(normalizeCommand('/games', 'en'), '/games');
 });
