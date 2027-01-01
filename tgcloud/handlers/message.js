@@ -131,18 +131,30 @@ export default async function (message) {
       }).run();
     }
     const memberKey = `${chat.id}:${sender.id}`;
+    const playfulSignal = /(😂|🤣|😅|😆|haha|lol|hazil|ахаха|хаха)/iu.test(text) ? 1 : 0;
+    const questionSignal = /[?؟]$/u.test(text.trim()) ? 1 : 0;
+    const emojiSignal = /\p{Extended_Pictographic}/u.test(text) ? 1 : 0;
+    const shortSignal = text.length > 0 && text.length <= 40 ? 1 : 0;
     await db.insert(groupMembers).values({
       key: memberKey,
       chatId: chat.id,
       userId: sender.id,
       firstName: (sender.first_name || 'User').slice(0, 40),
       messagesCount: 1,
+      playfulCount: playfulSignal,
+      questionCount: questionSignal,
+      emojiCount: emojiSignal,
+      shortCount: shortSignal,
       lastSeenAt: new Date(),
     }).onConflictDoUpdate({
       target: groupMembers.key,
       set: {
         firstName: (sender.first_name || 'User').slice(0, 40),
         messagesCount: sql`${groupMembers.messagesCount} + 1`,
+        playfulCount: sql`${groupMembers.playfulCount} + ${playfulSignal}`,
+        questionCount: sql`${groupMembers.questionCount} + ${questionSignal}`,
+        emojiCount: sql`${groupMembers.emojiCount} + ${emojiSignal}`,
+        shortCount: sql`${groupMembers.shortCount} + ${shortSignal}`,
         lastSeenAt: new Date(),
       },
     }).run();
@@ -362,9 +374,12 @@ export default async function (message) {
   }
 
   if (!isPrivate && text && BOT_USERNAME) {
+    const memberStyle = await db.select().from(groupMembers)
+      .where(eq(groupMembers.key, `${chat.id}:${sender.id}`)).get();
     const response = addressedReply({
       text,
       language: userLanguage,
+      styleProfile: memberStyle,
       botUsername: BOT_USERNAME,
       replyToBot: message.reply_to_message?.from?.is_bot === true
         && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase(),
