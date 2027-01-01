@@ -20,6 +20,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Guruhdagi bitta xabarda haddan tashqari ko‘p havola/belgilash, takroriy so‘z, belgilar oqimi yoki juda uzun matnni aniqlab, o‘chirmasdan ogohlantirish.
 - Guruh administratorlari uchun `/modstatus`, `/modon`, `/modoff` buyruqlari; huquq Telegram orqali tekshiriladi, tekshiruv xatosida buyruq rad etiladi.
 - `/hazil` orqali o‘zbek, rus va ingliz tillarida kunlik guruh hazili.
+- `/jamoa` orqali har kuni yangilanadigan jamoaviy mini-sinov; guruh 5 daqiqalik anonim bo‘lmagan ovoz berishda vazifani tanlaydi.
 - `/faollar` orqali shu guruhdagi eng faol 10 a’zo; faqat ism va xabarlar soni hisoblanadi, xabar matni saqlanmaydi.
 - `/topishmoq` orqali kunlik topishmoq, to‘g‘ri javob uchun har bir foydalanuvchiga kuniga bir ball; `/reyting` orqali guruhning eng faol topishmoq yechuvchilari.
 - Har bir foydalanuvchining har bir guruhdagi xabar tezligini 10 soniyalik oynada hisoblash; 8 ta xabardan oshganda 30 soniyada ko‘pi bilan bir marta ogohlantirish.
