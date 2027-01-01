@@ -47,3 +47,14 @@ export const riddleScores = table('riddle_scores', {
   solvedCount: integer('solved_count').notNull().default(0),
   lastSolvedDay: text('last_solved_day'),
 }, (t) => ({ groupPointsIdx: index('idx_riddle_scores_group_points').on(t.chatId, t.points) }));
+
+
+// Per-group participation totals only; message text is never stored.
+export const groupMembers = table('group_members', {
+  key: text('key').primaryKey(),
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  firstName: text('first_name').notNull(),
+  messagesCount: integer('messages_count').notNull().default(0),
+  lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
+}, (t) => ({ groupCountIdx: index('idx_group_members_count').on(t.chatId, t.messagesCount) }));
