@@ -36,3 +36,14 @@ export const groupSettings = table('group_settings', {
   moderationEnabled: integer('moderation_enabled').notNull().default(1),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });
+
+ // Minimal game score only: group/user IDs, points, and last scoring day.
+export const riddleScores = table('riddle_scores', {
+  key: text('key').primaryKey(),
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  firstName: text('first_name').notNull(),
+  points: integer('points').notNull().default(0),
+  solvedCount: integer('solved_count').notNull().default(0),
+  lastSolvedDay: text('last_solved_day'),
+}, (t) => ({ groupPointsIdx: index('idx_riddle_scores_group_points').on(t.chatId, t.points) }));
