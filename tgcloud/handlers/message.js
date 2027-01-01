@@ -10,6 +10,7 @@ import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
+import { formatGroupActivity } from '../lib/groupActivity.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -269,8 +270,7 @@ export default async function (message) {
       .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`)
       .limit(10).all();
     if (!members.length) return reply(chat.id, t(lang, 'activityNoMembers'), message.message_id);
-    const lines = members.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.messagesCount}`);
-    return reply(chat.id, t(lang, 'activityLeaderboard', lines.join('\\n')), message.message_id);
+    return reply(chat.id, t(lang, 'activityLeaderboard', formatGroupActivity(members)), message.message_id);
   }
 
   if (command === '/reyting') {
