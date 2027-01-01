@@ -3,7 +3,7 @@
   "schedules": {
     "group-events": {
       "task": "groupEvents",
-      "cron": "0 * * * *"
+      "cron": "*/30 * * * *"
     }
   }
 }
