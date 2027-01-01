@@ -140,6 +140,19 @@ export default async function (query) {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
       return;
     }
+    // The group-management sections are admin-only, including navigation callbacks.
+    if (['settings', 'controls', 'moderation', 'warnings', 'automation'].includes(menuMatch[1])) {
+      try {
+        const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
+        if (!isGroupAdministrator(member)) {
+          await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
+          return;
+        }
+      } catch {
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
+        return;
+      }
+    }
     try { await showMenu(query, menuMatch[1], language, chatId); }
     catch { await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'eventsUpdateError'), show_alert: true }); }
     return;
