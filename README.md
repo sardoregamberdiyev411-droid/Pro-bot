@@ -18,6 +18,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa javoblar; username to‘liq mosligi tekshiriladi, email va URL ichidagi o‘xshash matnlar murojaat hisoblanmaydi.
 - Joriy xabardagi so‘zlar va belgilar asosida hazilona yoki jiddiy ohangni ajratish; matn saqlanmaydi.
 - Guruhdagi bitta xabarda haddan tashqari ko‘p havola/belgilash, takroriy so‘z, belgilar oqimi yoki juda uzun matnni aniqlab, o‘chirmasdan ogohlantirish.
+- Har bir foydalanuvchining har bir guruhdagi xabar tezligini 10 soniyalik oynada hisoblash; 8 ta xabardan oshganda 30 soniyada ko‘pi bilan bir marta ogohlantirish.
 - Xabarlarning to‘liq matni standart holatda saqlanmaydi.
 
 ## Ishga tushirish
@@ -38,4 +39,4 @@ Bot faollik hisoblagichlari va texnik hodisalarni qayd etadi. Shaxsiy profil faq
 
 ## Hozirgi cheklovlar
 
-`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va administrator tasdig‘iga asoslangan o‘chirish/cheklash moderatsiyasi hali qo‘shilmagan. Spam tekshiruvi hozircha faqat bitta xabarning o‘zidagi aniq naqshlarni ko‘radi; foydalanuvchilar orasidagi xabarlar tezligini yoki takrorlanishini kuzatmaydi va xabarni o‘chirmaydi. Hozirgi murojaat javoblari kichik qoida to‘plamiga asoslanadi; ular hali katta til modeli bilan yaratilmaydi.
+`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va administrator tasdig‘iga asoslangan o‘chirish/cheklash moderatsiyasi hali qo‘shilmagan. Spam tekshiruvi hozircha faqat bitta xabarning o‘zidagi aniq naqshlarni ko‘radi; foydalanuvchilar orasidagi takroriy matnni saqlamaydi. Tezlik hisoblagichi faqat chat/foydalanuvchi identifikatori, vaqt oynasi va sonni saqlaydi; xabarni o‘chirmaydi. Hisoblagich jadvali uchun yangi ma’lumotlar bazasi migratsiyasi kerak. Hozirgi murojaat javoblari kichik qoida to‘plamiga asoslanadi; ular hali katta til modeli bilan yaratilmaydi.
