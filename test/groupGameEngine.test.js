@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gameDefinition, startGroupGame, castGroupGameVote, resolveGroupGameStage, renderGroupGame } from '../tgcloud/lib/groupGameEngine.js';
+import { gameDefinition, startGroupGame, castGroupGameVote, resolveGroupGameStage, renderGroupGame, shouldStartAutomaticGame } from '../tgcloud/lib/groupGameEngine.js';
 
 test('four complex group games are translated and have three decision stages', () => {
   for (const language of ['uz', 'ru', 'en']) {
@@ -52,4 +52,12 @@ test('rendered stage controls use compact callback data', () => {
   for (const row of view.keyboard) {
     for (const button of row) assert.ok(button.callback_data.length <= 64);
   }
+});
+
+test('automatic games are due every 30 minutes without replacing a fresh game', () => {
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 1799), false);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 1800), true);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 1800, { status: 'active', updatedAt: 1700 }), false);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 3600, { status: 'active', updatedAt: 1000 }), true);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 3600, { status: 'finished', updatedAt: 3500 }), true);
 });
