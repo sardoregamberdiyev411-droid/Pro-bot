@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   normalizeWord, requiredFirstLetter, validateNextWord,
-  dailyStartWord, hasWordBeenUsed, addWordToHistory,
+  dailyStartWord, hasWordBeenUsed, addWordToHistory, isExpectedWordChainReply,
 } from '../tgcloud/lib/wordChain.js';
 
 test('word normalization accepts Uzbek apostrophe variants', () => {
