@@ -11,7 +11,7 @@ const MESSAGES = {
     adminOnly: 'Bu buyruq faqat bot egasi uchun.',
     rules: 'Guruh qoidalari:\n• Bir-biringizga hurmat bilan munosabatda bo‘ling.\n• Spam va takroriy reklama yubormang.\n• Shaxsiy ma’lumotlarni ruxsatsiz tarqatmang.\n• Hazil kamsitish yoki ta’qibga aylanmasin.',
     welcome: (names) => `Xush kelibsiz, ${names}! Guruhga qo‘shilganingiz yaxshi bo‘ldi. 👋`,
-    stats: (s) => `Bot statistikasi\nFoydalanuvchilar: ${s.users}\nGuruhlar: ${s.groups}\nGuruh xabarlari: ${s.messages}`,
+    stats: (s) => `Bot statistikasi\nFoydalanuvchilar: ${s.users}\nGuruhlar: ${s.groups}\nGuruh xabarlari: ${s.messages}\nOxirgi 7 kunda faol: ${s.active7d}\n30 kundan ortiq nofaol: ${s.inactive30d}\nTillar — O‘zbek: ${s.uz}, Русский: ${s.ru}, English: ${s.en}`, 
   },
   ru: {
     start: 'Привет! Я отслеживаю активность группы, помогаю поддерживать порядок и постепенно учусь учитывать контекст общения.',
@@ -23,7 +23,7 @@ const MESSAGES = {
     adminOnly: 'Эта команда доступна только владельцу бота.',
     rules: 'Правила группы:\n• Уважайте друг друга.\n• Не отправляйте спам и повторную рекламу.\n• Не распространяйте личные данные без разрешения.\n• Шутки не должны превращаться в травлю.',
     welcome: (names) => `Добро пожаловать, ${names}! Рады видеть вас в группе. 👋`,
-    stats: (s) => `Статистика бота\nПользователи: ${s.users}\nГруппы: ${s.groups}\nСообщения в группах: ${s.messages}`,
+    stats: (s) => `Статистика бота\nПользователи: ${s.users}\nГруппы: ${s.groups}\nСообщения в группах: ${s.messages}\nАктивны за 7 дней: ${s.active7d}\nНеактивны более 30 дней: ${s.inactive30d}\nЯзыки — узбекский: ${s.uz}, русский: ${s.ru}, английский: ${s.en}`, 
   },
   en: {
     start: 'Hello! I track group activity, help with moderation, and gradually learn the context of conversations.',
@@ -35,7 +35,7 @@ const MESSAGES = {
     adminOnly: 'This command is available only to the bot owner.',
     rules: 'Group guidelines:\n• Treat each other with respect.\n• Do not spam or repeat advertisements.\n• Do not share personal information without permission.\n• Keep jokes friendly; do not turn them into harassment.',
     welcome: (names) => `Welcome, ${names}! Glad to have you in the group. 👋`,
-    stats: (s) => `Bot statistics\nUsers: ${s.users}\nGroups: ${s.groups}\nGroup messages: ${s.messages}`,
+    stats: (s) => `Bot statistics\nUsers: ${s.users}\nGroups: ${s.groups}\nGroup messages: ${s.messages}\nActive in last 7 days: ${s.active7d}\nInactive for over 30 days: ${s.inactive30d}\nLanguages — Uzbek: ${s.uz}, Russian: ${s.ru}, English: ${s.en}`, 
   },
 };
 
