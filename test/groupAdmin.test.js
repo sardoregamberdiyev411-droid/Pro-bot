@@ -26,7 +26,7 @@ test('group administration controls are translated in every supported language',
 
 test('hidden group message feature is documented in all supported languages', () => {
   for (const language of ['uz', 'ru', 'en']) {
-    assert.ok(t(language, 'helpCommands').includes(language === 'uz' ? '/yashirin' : language === 'ru' ? '/sekret' : '/secret'));
+    assert.ok(t(language, 'helpCommands').includes(language === 'uz' ? '/sir' : language === 'ru' ? '/sekret' : '/secret'));
     assert.ok(t(language, 'hiddenUsage'));
     assert.ok(t(language, 'hiddenStartSender'));
     assert.ok(t(language, 'hiddenStartRecipient'));
