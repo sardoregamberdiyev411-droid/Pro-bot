@@ -1,0 +1,44 @@
+import { SUPPORTED_LANGUAGES } from './config.js';
+
+const MESSAGES = {
+  uz: {
+    start: 'Salom! Men guruhdagi faollikni kuzataman, tartibni saqlashga yordam beraman va suhbatga mos imkoniyatlarni bosqichma-bosqich o‘rganaman.',
+    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/admin — bot egasi statistikasi',
+    privateOnly: 'Bu bo‘lim faqat shaxsiy chatda ochiladi. Botga alohida yozing.',
+    profile: (u) => `Shaxsiy profilingiz\nIsm: ${u.firstName || '—'}\nTil: ${u.language}\nXabarlar soni: ${u.messagesCount || 0}`,
+    langSet: 'Til saqlandi: ',
+    badLang: 'Til kodi uz, ru yoki en bo‘lishi kerak.',
+    adminOnly: 'Bu buyruq faqat bot egasi uchun.',
+    stats: (s) => `Bot statistikasi\nFoydalanuvchilar: ${s.users}\nGuruhlar: ${s.groups}\nYozishmalar hisoblagichi: ${s.messages}`,
+  },
+  ru: {
+    start: 'Привет! Я отслеживаю активность группы, помогаю поддерживать порядок и постепенно учусь учитывать контекст общения.',
+    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/admin — статистика владельца бота',
+    privateOnly: 'Этот раздел доступен только в личном чате. Напишите боту отдельно.',
+    profile: (u) => `Ваш профиль\nИмя: ${u.firstName || '—'}\nЯзык: ${u.language}\nСообщений: ${u.messagesCount || 0}`,
+    langSet: 'Язык сохранён: ',
+    badLang: 'Код языка должен быть uz, ru или en.',
+    adminOnly: 'Эта команда доступна только владельцу бота.',
+    stats: (s) => `Статистика бота\nПользователи: ${s.users}\nГруппы: ${s.groups}\nУчтённые сообщения: ${s.messages}`,
+  },
+  en: {
+    start: 'Hello! I track group activity, help with moderation, and gradually learn the context of conversations.',
+    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/admin — bot owner statistics',
+    privateOnly: 'This section is available only in a private chat. Message the bot directly.',
+    profile: (u) => `Your profile\nName: ${u.firstName || '—'}\nLanguage: ${u.language}\nMessages: ${u.messagesCount || 0}`,
+    langSet: 'Language saved: ',
+    badLang: 'Language code must be uz, ru, or en.',
+    adminOnly: 'This command is available only to the bot owner.',
+    stats: (s) => `Bot statistics\nUsers: ${s.users}\nGroups: ${s.groups}\nCounted messages: ${s.messages}`,
+  },
+};
+
+export function languageOf(value) {
+  return SUPPORTED_LANGUAGES.includes(value) ? value : 'uz';
+}
+
+export function t(language, key, ...args) {
+  const pack = MESSAGES[languageOf(language)] || MESSAGES.uz;
+  const value = pack[key];
+  return typeof value === 'function' ? value(...args) : value;
+}
