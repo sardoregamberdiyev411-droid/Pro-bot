@@ -3,7 +3,7 @@ import { SUPPORTED_LANGUAGES } from './config.js';
 const MESSAGES = {
   uz: {
     start: 'Salom! Men Pro-botman. Guruhda faollikni hisoblayman, yangi a’zolarni kutib olaman, spamga o‘xshash xabarlar haqida ogohlantiraman va a’zolar bilan turli o‘yinlar o‘tkazaman. /help orqali barcha buyruqlarni ko‘ring. Tilni quyidagi tugmalardan tanlang.',
-    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/hazil — kunlik guruh hazili\n/faollar — guruhdagi eng faol a’zolar\n/topishmoq — kunlik topishmoq o‘yini\n/reyting — guruh topishmoq reytingi\n/bahs — kunlik do‘stona bahs\n/jamoa — kunlik jamoaviy mini-o‘yin\n/zanjir — so‘z zanjiri o‘yini\n/zanjirstop — o‘yinni to‘xtatish\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/admin — bot egasi statistikasi\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish\n/groupadmin — guruh boshqaruvi\n/grouplang uz|ru|en — guruh tili\n/events on|off — avtomatik tadbirlar\n/warn, /warnings, /resetwarns — ogohlantirishlar\n/del — xabarni o‘chirish\n/mute 10 — 10 daqiqaga cheklash',
+    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/hazil — kunlik guruh hazili\n/faollar — guruhdagi eng faol a’zolar\n/topishmoq — kunlik topishmoq o‘yini\n/reyting — guruh topishmoq reytingi\n/bahs — kunlik do‘stona bahs\n/jamoa — kunlik jamoaviy mini-o‘yin\n/zanjir — so‘z zanjiri o‘yini\n/zanjirstop — o‘yinni to‘xtatish\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish\n/groupadmin — guruh boshqaruvi\n/grouplang uz|ru|en — guruh tili\n/warn, /warnings, /resetwarns — ogohlantirishlar\n/del — xabarni o‘chirish\n/mute 10 — 10 daqiqaga cheklash',
     wordChainStarted: (word, letter) => `🔗 So‘z zanjiri boshlandi! Birinchi so‘z: ${word}. Keyingi so‘z “${letter}” harfi bilan boshlansin. Har safar faqat bitta so‘z yozing; ketma-ket ikki yurish bir kishiga mumkin emas. O‘yin 10 daqiqalik tanaffusdan keyin tugaydi.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Keyingi harf: “${letter}”. Yurishlar: ${count}.`,
     wordChainWrong: (letter) => `Bu so‘z mos kelmadi. “${letter}” harfi bilan boshlanadigan bitta so‘z yozing.`,
@@ -34,7 +34,7 @@ const MESSAGES = {
     modTurnedOff: 'Moderatsiya ogohlantirishlari o‘chirildi.',
     rateWarning: 'Qisqa vaqt ichida juda ko‘p xabar yuborildi. Biroz tanaffus qiling.',
     spamWarning: 'Xabar spamga o‘xshash belgilarni o‘z ichiga oladi. Iltimos, takroriy yuborish va haddan tashqari havola yoki belgilashlardan saqlaning.',
-    groupAdminPanel: (lang, mod, events) => `🛡 Guruh boshqaruvi\nTil: ${lang}\nModeratsiya: ${mod}\nAvtomatik tadbirlar: ${events}\n\nBuyruqlar: /modon, /modoff, /grouplang uz|ru|en, /events on|off.\nXabarga javob berib: /warn, /warnings, /resetwarns, /del, /mute 10.`,
+    groupAdminPanel: (lang, mod, events) => `🛡 Guruh boshqaruvi\nTil: ${lang}\nModeratsiya: ${mod}\nAvtomatik tadbirlar: ${events}\n\nTugma orqali avtomatik tadbirlarni yoqing yoki o‘chiring. Buyruqlar: /modon, /modoff, /grouplang uz|ru|en.\nXabarga javob berib: /warn, /warnings, /resetwarns, /del, /mute 10.`,
     groupAdminOnly: 'Bu amal faqat guruh administratorlari uchun.',
     groupLangSet: 'Guruh tili saqlandi: ',
     eventsEnabled: 'Avtomatik guruh tadbirlari yoqildi. Bot taxminan har 4–5 soatda bir tadbir boshlaydi.',
@@ -56,7 +56,7 @@ const MESSAGES = {
   },
   ru: {
     start: 'Привет! Я Pro-bot. Я отслеживаю активность группы, приветствую новых участников, предупреждаю о подозрительном спаме и запускаю групповые игры. Все команды доступны через /help. Выберите язык кнопками ниже.',
-    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/hazil — ежедневная шутка\n/faollar — самые активные участники\n/topishmoq — ежедневная загадка\n/reyting — рейтинг группы\n/bahs — тема дня для дружеского обсуждения\n/jamoa — ежедневное командное мини-задание\n/zanjir — игра в цепочку слов\n/zanjirstop — остановить игру\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/admin — статистика владельца бота\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения\n/groupadmin — управление группой\n/grouplang uz|ru|en — язык группы\n/events on|off — автоматические события\n/warn, /warnings, /resetwarns — предупреждения\n/del — удалить сообщение\n/mute 10 — ограничить на 10 минут',
+    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/hazil — ежедневная шутка\n/faollar — самые активные участники\n/topishmoq — ежедневная загадка\n/reyting — рейтинг группы\n/bahs — тема дня для дружеского обсуждения\n/jamoa — ежедневное командное мини-задание\n/zanjir — игра в цепочку слов\n/zanjirstop — остановить игру\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения\n/groupadmin — управление группой\n/grouplang uz|ru|en — язык группы\n/warn, /warnings, /resetwarns — предупреждения\n/del — удалить сообщение\n/mute 10 — ограничить на 10 минут',
     wordChainStarted: (word, letter) => `🔗 Игра в цепочку слов началась! Первое слово: ${word}. Следующее слово должно начинаться на «${letter}». Пишите только одно слово; два хода подряд одному участнику запрещены. Игра завершится после 10 минут бездействия.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Следующая буква: «${letter}». Ходов: ${count}.`,
     wordChainWrong: (letter) => `Не подходит. Напишите одно слово на букву «${letter}».`,
@@ -87,7 +87,7 @@ const MESSAGES = {
     modTurnedOff: 'Предупреждения модерации выключены.',
     rateWarning: 'Вы отправляете слишком много сообщений за короткое время. Сделайте небольшую паузу.',
     spamWarning: 'Сообщение похоже на спам. Не отправляйте повторы и слишком много ссылок или упоминаний.',
-    groupAdminPanel: (lang, mod, events) => `🛡 Управление группой\nЯзык: ${lang}\nМодерация: ${mod}\nАвтоматические события: ${events}\n\nКоманды: /modon, /modoff, /grouplang uz|ru|en, /events on|off.\nОтветьте на сообщение участника: /warn, /warnings, /resetwarns, /del, /mute 10.`,
+    groupAdminPanel: (lang, mod, events) => `🛡 Управление группой\nЯзык: ${lang}\nМодерация: ${mod}\nАвтоматические события: ${events}\n\nВключайте и выключайте события кнопкой. Команды: /modon, /modoff, /grouplang uz|ru|en.\nОтветьте на сообщение участника: /warn, /warnings, /resetwarns, /del, /mute 10.`,
     groupAdminOnly: 'Это действие доступно только администраторам группы.',
     groupLangSet: 'Язык группы сохранён: ',
     eventsEnabled: 'Автоматические события включены. Бот будет запускать событие примерно каждые 4–5 часов.',
@@ -109,7 +109,7 @@ const MESSAGES = {
   },
   en: {
     start: 'Hello! I’m Pro-bot. I track group activity, welcome new members, warn about suspicious spam, and run group games. Use /help to see all commands. Choose your language with the buttons below.',
-    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/hazil — daily group joke\n/faollar — most active group members\n/topishmoq — daily riddle game\n/reyting — group riddle leaderboard\n/bahs — daily friendly debate topic\n/jamoa — daily group mini-challenge\n/zanjir — group word-chain game\n/zanjirstop — stop the game\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/admin — bot owner statistics\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings\n/groupadmin — group management\n/grouplang uz|ru|en — group language\n/events on|off — automatic events\n/warn, /warnings, /resetwarns — warnings\n/del — delete a message\n/mute 10 — restrict for 10 minutes',
+    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/hazil — daily group joke\n/faollar — most active group members\n/topishmoq — daily riddle game\n/reyting — group riddle leaderboard\n/bahs — daily friendly debate topic\n/jamoa — daily group mini-challenge\n/zanjir — group word-chain game\n/zanjirstop — stop the game\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings\n/groupadmin — group management\n/grouplang uz|ru|en — group language\n/warn, /warnings, /resetwarns — warnings\n/del — delete a message\n/mute 10 — restrict for 10 minutes',
     wordChainStarted: (word, letter) => `🔗 Word chain started! First word: ${word}. The next word must begin with “${letter}”. Send one word only; the same player cannot take two turns in a row. The game expires after 10 minutes of inactivity.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Next letter: “${letter}”. Turns: ${count}.`,
     wordChainWrong: (letter) => `That word does not fit. Send one word beginning with “${letter}”.`,
@@ -140,7 +140,7 @@ const MESSAGES = {
     modTurnedOff: 'Moderation warnings disabled.',
     rateWarning: 'You are sending too many messages in a short time. Please pause briefly.',
     spamWarning: 'This message looks like spam. Avoid repeated text and excessive links or mentions.',
-    groupAdminPanel: (lang, mod, events) => `🛡 Group management\nLanguage: ${lang}\nModeration: ${mod}\nAutomatic events: ${events}\n\nCommands: /modon, /modoff, /grouplang uz|ru|en, /events on|off.\nReply to a member’s message: /warn, /warnings, /resetwarns, /del, /mute 10.`,
+    groupAdminPanel: (lang, mod, events) => `🛡 Group management\nLanguage: ${lang}\nModeration: ${mod}\nAutomatic events: ${events}\n\nUse the button to turn automatic events on or off. Commands: /modon, /modoff, /grouplang uz|ru|en.\nReply to a member’s message: /warn, /warnings, /resetwarns, /del, /mute 10.`,
     groupAdminOnly: 'Only group administrators can perform this action.',
     groupLangSet: 'Group language saved: ',
     eventsEnabled: 'Automatic group events enabled. The bot will start an event about every 4–5 hours.',
