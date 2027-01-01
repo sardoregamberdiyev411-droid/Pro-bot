@@ -25,9 +25,9 @@ export function requiredFirstLetter(word = '', language = 'uz') {
   return last;
 }
 
-export function validateNextWord(previousWord, candidate) {
+export function validateNextWord(previousWord, candidate, language = 'uz') {
   const word = normalizeWord(candidate);
-  const required = requiredFirstLetter(previousWord);
+  const required = requiredFirstLetter(previousWord, language);
   if (!word || !required) return { valid: false, word: null, required };
   return { valid: word.startsWith(required), word, required };
 }
