@@ -1,5 +1,5 @@
 import { api, db } from 'sdk';
-import { users, groupSettings, groupMembers, chats } from '../schema.js';
+import { users, groupSettings, groupMembers, chats, groupWordChains } from '../schema.js';
 import { eq, sql } from 'sdk/db';
 import { isGroupAdministrator } from '../lib/moderation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -9,7 +9,7 @@ import { dailyGroupChallenge } from '../lib/groupChallenge.js';
 import { dailyDebate } from '../lib/debate.js';
 import { dailyRiddle } from '../lib/riddle.js';
 import { dailyJoke } from '../lib/jokes.js';
-import { dailyStartWord } from '../lib/wordChain.js';
+import { dailyStartWord, requiredFirstLetter } from '../lib/wordChain.js';
 
 async function settingsFor(chatId) {
   let settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
@@ -174,7 +174,16 @@ export default async function (query) {
         await api.sendMessage({ chat_id: chatId, text: `😄 ${dailyJoke(language, seed)}` });
       } else if (kind === 'chain') {
         const word = dailyStartWord(language, seed);
-        await api.sendMessage({ chat_id: chatId, text: `🔗 ${language === 'uz' ? 'So‘z zanjiri boshlandi' : language === 'ru' ? 'Цепочка слов началась' : 'Word chain started'}: ${word}` });
+        const now = Math.floor(Date.now() / 1000);
+        await db.insert(groupWordChains).values({
+          chatId, currentWord: word, usedWords: JSON.stringify([word]),
+          lastUserId: query.from.id, turnCount: 0, updatedAt: now,
+        }).onConflictDoUpdate({
+          target: groupWordChains.chatId,
+          set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, turnCount: 0, updatedAt: now },
+        }).run();
+        const letter = requiredFirstLetter(word);
+        await api.sendMessage({ chat_id: chatId, text: `🔗 ${language === 'uz' ? 'So‘z zanjiri boshlandi' : language === 'ru' ? 'Цепочка слов началась' : 'Word chain started'}: ${word}. ${language === 'uz' ? 'Keyingi so‘z' : language === 'ru' ? 'Следующее слово' : 'Next word'}: “${letter}”.` });
       }
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
     } catch {
