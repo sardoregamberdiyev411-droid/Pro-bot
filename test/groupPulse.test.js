@@ -7,7 +7,7 @@ test('group pulse selects a low-activity line', () => {
 });
 
 test('group pulse selects an active line', () => {
-  assert.match(groupPulse('ru', 30), /активность есть/);
+  assert.match(groupPulse('ru', 30), /много сообщений/);
 });
 
 test('unknown language safely falls back to Uzbek', () => {
