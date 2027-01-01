@@ -513,9 +513,8 @@ export default async function (message) {
   }
 
   if (command === '/admin') {
-    if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) {
-      return reply(chat.id, t(lang, 'adminOnly'));
-    }
+    // Keep the owner command completely silent for everyone else, including group chats.
+    if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) return;
     const nowSeconds = Math.floor(Date.now() / 1000);
     const sevenDaysAgo = nowSeconds - 7 * 24 * 60 * 60;
     const thirtyDaysAgo = nowSeconds - 30 * 24 * 60 * 60;
