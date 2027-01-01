@@ -10,6 +10,8 @@ test('help exposes group commands in all supported languages', () => {
   for (const lang of ['uz', 'ru', 'en']) {
     assert.match(t(lang, 'help'), /pulse/);
     assert.match(t(lang, 'help'), /rules/);
+    assert.doesNotMatch(t(lang, 'help'), /\/admin/);
+    assert.doesNotMatch(t(lang, 'help'), /\/events/);
   }
 });
 
@@ -36,5 +38,13 @@ test('admin statistics include activity and language breakdown in all languages'
     assert.match(output, /10/);
     assert.match(output, /6/);
     assert.match(output, /4/);
+  }
+});
+
+
+test('group admin panel describes button-based event controls', () => {
+  for (const lang of ['uz', 'ru', 'en']) {
+    const panel = t(lang, 'groupAdminPanel', lang, 'ON', 'OFF');
+    assert.doesNotMatch(panel, /\/events/);
   }
 });
