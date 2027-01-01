@@ -122,10 +122,19 @@ export default async function (message) {
     if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) {
       return reply(chat.id, t(lang, 'adminOnly'));
     }
+    const now = Date.now();
+    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+    const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    const groupFilter = or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'));
     const stats = {
       users: await db.$count(users),
-      groups: await db.$count(chats, or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'))),
-      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).where(or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'))).get())?.total || 0,
+      groups: await db.$count(chats, groupFilter),
+      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).where(groupFilter).get())?.total || 0,
+      active7d: await db.$count(users, sql`${users.lastSeenAt} >= ${sevenDaysAgo}`),
+      inactive30d: await db.$count(users, sql`${users.lastSeenAt} < ${thirtyDaysAgo}`),
+      uz: await db.$count(users, eq(users.language, 'uz')),
+      ru: await db.$count(users, eq(users.language, 'ru')),
+      en: await db.$count(users, eq(users.language, 'en')),
     };
     return reply(chat.id, t(lang, 'stats', stats));
   }
