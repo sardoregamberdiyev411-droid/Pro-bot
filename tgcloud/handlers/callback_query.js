@@ -76,9 +76,14 @@ async function showMenu(query, key, lang, chatId) {
   } else if (key === 'help') {
     text = t(lang, 'helpCommands');
   } else if (key === 'stats') {
-    const members = await db.select().from(groupMembers).where(eq(groupMembers.chatId, chatId)).all();
+    const members = await db.select().from(groupMembers).where(eq(groupMembers.chatId, chatId))
+      .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`).limit(3).all();
     const group = await db.select().from(chats).where(eq(chats.chatId, chatId)).get();
-    text = t(lang, 'statsGroup', members.length, group?.messagesCount || 0);
+    const totalMembers = await db.$count(groupMembers, eq(groupMembers.chatId, chatId));
+    const leaders = members.length
+      ? members.map((member, index) => `${index + 1}. ${String(member.firstName || 'User').slice(0, 32)} — ${member.messagesCount}`).join('\n')
+      : '—';
+    text = t(lang, 'statsGroup', totalMembers, group?.messagesCount || 0, leaders);
   }
   await api.editMessageText({
     chat_id: chatId, message_id: query.message.message_id,
