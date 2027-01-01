@@ -440,14 +440,17 @@ export default async function (message) {
       { text: '🇬🇧 English', callback_data: 'lang:en' },
     ]],
   });
-  if (command === '/help' && isPrivate) return reply(chat.id, t(lang, 'helpCommands'), message.message_id);
-  if (command === '/help') return reply(chat.id, t(lang, 'help'), message.message_id, {
-    inline_keyboard: [
-      [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
-      [{ text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(lang, 'menuStats'), callback_data: 'menu:stats' }],
-      [{ text: t(lang, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
-    ],
-  });
+  if (command === '/help') {
+    if (isPrivate) return reply(chat.id, t(lang, 'helpCommands'), message.message_id);
+    const menuLanguage = languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || lang);
+    return reply(chat.id, t(menuLanguage, 'help'), message.message_id, {
+      inline_keyboard: [
+        [{ text: t(menuLanguage, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(menuLanguage, 'menuGames'), callback_data: 'menu:games' }],
+        [{ text: t(menuLanguage, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(menuLanguage, 'menuStats'), callback_data: 'menu:stats' }],
+        [{ text: t(menuLanguage, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(menuLanguage, 'menuHelp'), callback_data: 'menu:help' }],
+      ],
+    });
+  }
 
   if (command === '/profile') {
     if (!isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
