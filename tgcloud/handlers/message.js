@@ -1,13 +1,13 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupMembers, groupRateLimits, groupSettings, riddleScores } from '../schema.js';
+import { users, chats, groupMembers, groupRateLimits, groupSettings, riddleScores, groupWordChains } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
-import { dailyGroupChallenge } from '../lib/groupChallenge.js';
+import { dailyGroupChallenge } from '../lib/groupChallenge.js';\nimport { dailyStartWord, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
@@ -233,6 +233,33 @@ export default async function (message) {
     if (response) return reply(chat.id, response, message.message_id);
   }
 
+  if (!isPrivate && text && !text.startsWith('/')) {
+    const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
+    if (game) {
+      const lang = languageOf(sender.language_code?.slice(0, 2));
+      const now = Math.floor(Date.now() / 1000);
+      if (now - game.updatedAt > 600) {
+        return reply(chat.id, t(lang, 'wordChainExpired'), message.message_id);
+      }
+      if (sender.id === game.lastUserId) {
+        return reply(chat.id, t(lang, 'wordChainOtherPlayer'), message.message_id);
+      }
+      const move = validateNextWord(game.currentWord, text);
+      if (!move.word) return reply(chat.id, t(lang, 'wordChainOneWord'), message.message_id);
+      if (!move.valid) return reply(chat.id, t(lang, 'wordChainWrong', move.required), message.message_id);
+      const nextLetter = requiredFirstLetter(move.word);
+      const turns = game.turnCount + 1;
+      await db.update(groupWordChains).set({
+        currentWord: move.word,
+        lastUserId: sender.id,
+        turnCount: turns,
+        updatedAt: now,
+      }).where(eq(groupWordChains.chatId, chat.id)).run();
+      const safeName = (sender.first_name || 'User').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+      return reply(chat.id, t(lang, 'wordChainMove', safeName, move.word, nextLetter, turns), message.message_id);
+    }
+  }
+
   if (!text.startsWith('/')) return;
   const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
   const lang = languageOf(user?.language);
@@ -251,6 +278,31 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/zanjir') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const startWord = dailyStartWord(lang, Math.floor(Date.now() / 86400000));
+    const now = Math.floor(Date.now() / 1000);
+    await db.insert(groupWordChains).values({
+      chatId: chat.id,
+      currentWord: startWord,
+      lastUserId: sender.id,
+      turnCount: 0,
+      updatedAt: now,
+    }).onConflictDoUpdate({
+      target: groupWordChains.chatId,
+      set: { currentWord: startWord, lastUserId: sender.id, turnCount: 0, updatedAt: now },
+    }).run();
+    return reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord)), message.message_id);
+  }
+
+  if (command === '/zanjirstop') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
+    if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
+    await db.update(groupWordChains).set({ updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
+    return reply(chat.id, t(lang, 'wordChainStopped'), message.message_id);
   }
 
   if (command === '/hazil') {
