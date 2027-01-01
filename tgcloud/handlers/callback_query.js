@@ -12,6 +12,15 @@ import { dailyJoke } from '../lib/jokes.js';
 import { dailyStartWord, requiredFirstLetter } from '../lib/wordChain.js';
 import { startGroupGame, castGroupGameVote, resolveGroupGameStage, renderGroupGame } from '../lib/groupGameEngine.js';
 
+async function callbackRequesterIsAdmin(chatId, userId) {
+  try {
+    const member = await api.getChatMember({ chat_id: chatId, user_id: userId });
+    return isGroupAdministrator(member);
+  } catch {
+    return false;
+  }
+}
+
 async function settingsFor(chatId) {
   let settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
   if (!settings) {
@@ -206,11 +215,17 @@ export default async function (query) {
       const kind = (storyStart || storyVote || storyResolve)[1];
       let state;
       if (storyStart) {
+        if (!await callbackRequesterIsAdmin(chatId, query.from.id)) {
+          await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupAdminOnly'), show_alert: true });
+          return;
+        }
         state = startGroupGame(language, kind);
+        state.messageId = query.message.message_id;
+        state.startedBy = query.from.id;
       } else {
         const saved = await db.select().from(groupGames).where(eq(groupGames.chatId, chatId)).get();
         state = saved ? JSON.parse(saved.state) : null;
-        if (!state || state.kind !== kind) {
+        if (!state || state.kind !== kind || (state.messageId && state.messageId !== query.message.message_id)) {
           await api.answerCallbackQuery({ callback_query_id: query.id, text: language === 'ru' ? 'Эта игра уже завершена или заменена.' : language === 'en' ? 'This game has ended or been replaced.' : 'Bu o‘yin tugagan yoki yangisiga almashtirilgan.', show_alert: true });
           return;
         }
@@ -247,6 +262,10 @@ export default async function (query) {
   if (gameMatch) {
     if (!groupContext) {
       await api.answerCallbackQuery({ callback_query_id: query.id });
+      return;
+    }
+    if (!await callbackRequesterIsAdmin(chatId, query.from.id)) {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupAdminOnly'), show_alert: true });
       return;
     }
     const seed = Math.floor(Date.now() / 86400000);
