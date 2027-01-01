@@ -64,6 +64,7 @@ export const groupMembers = table('group_members', {
 export const groupWordChains = table('group_word_chains', {
   chatId: integer('chat_id').primaryKey(),
   currentWord: text('current_word').notNull(),
+  usedWords: text('used_words').notNull().default('[]'),
   lastUserId: integer('last_user_id').notNull(),
   turnCount: integer('turn_count').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
