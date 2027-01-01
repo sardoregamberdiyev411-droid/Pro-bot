@@ -7,7 +7,7 @@ test('group administration controls are translated in every supported language',
     assert.match(t(language, 'help'), /groupadmin/);
     assert.match(t(language, 'help'), /grouplang/);
     assert.doesNotMatch(t(language, 'help'), /\/events/);
-    assert.match(t(language, 'groupAdminPanel', 'uz', 'ON', 'ON'), /group management|guruh boshqaruvi|управление группой/i);
+    assert.match(t(language, 'groupAdminPanel', 'uz', 'ON', 'ON', 'ON'), /group management|guruh boshqaruvi|управление группой/i);
     assert.ok(t(language, 'groupAdminOnly'));
     assert.ok(t(language, 'warnUsage'));
     assert.ok(t(language, 'muteUsage'));
@@ -15,6 +15,10 @@ test('group administration controls are translated in every supported language',
     assert.ok(t(language, 'eventsDisabled'));
     assert.ok(t(language, 'eventsOnButton'));
     assert.ok(t(language, 'eventsOffButton'));
+    assert.ok(t(language, 'autoMuteOnButton'));
+    assert.ok(t(language, 'autoMuteOffButton'));
+    assert.match(t(language, 'autoSpamWarning', 2, 3), /2.*3/);
+    assert.match(t(language, 'autoMuted', 'Member', 10), /10/);
     assert.doesNotMatch(t(language, 'groupAdminPanel', 'uz', 'ON', 'ON'), /\/events/);
   }
 });
