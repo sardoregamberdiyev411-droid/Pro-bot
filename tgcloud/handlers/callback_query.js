@@ -9,7 +9,7 @@ import { dailyGroupChallenge } from '../lib/groupChallenge.js';
 import { dailyDebate } from '../lib/debate.js';
 import { dailyRiddle } from '../lib/riddle.js';
 import { dailyJoke } from '../lib/jokes.js';
-import { dailyStartWord, requiredFirstLetter } from '../lib/wordChain.js';
+import { dailyStartWord } from '../lib/wordChain.js';
 
 async function settingsFor(chatId) {
   let settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
@@ -182,7 +182,6 @@ export default async function (query) {
           target: groupWordChains.chatId,
           set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, turnCount: 0, updatedAt: now },
         }).run();
-        const letter = requiredFirstLetter(word);
         await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, letter) });
       }
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
