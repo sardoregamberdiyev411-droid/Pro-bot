@@ -8,7 +8,7 @@ import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
-import { dailyStartWord, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
+import { addWordToHistory, dailyStartWord, hasWordBeenUsed, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
@@ -241,6 +241,7 @@ export default async function (message) {
       if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
       if (now - game.updatedAt > 600) {
+        await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
         return reply(chat.id, t(lang, 'wordChainExpired'), message.message_id);
       }
       if (sender.id === game.lastUserId) {
@@ -249,10 +250,14 @@ export default async function (message) {
       const move = validateNextWord(game.currentWord, text);
       if (!move.word) return reply(chat.id, t(lang, 'wordChainOneWord'), message.message_id);
       if (!move.valid) return reply(chat.id, t(lang, 'wordChainWrong', move.required), message.message_id);
+      let usedWords = [];
+      try { usedWords = JSON.parse(game.usedWords || '[]'); } catch { usedWords = []; }
+      if (hasWordBeenUsed(usedWords, move.word)) return reply(chat.id, t(lang, 'wordChainRepeated'), message.message_id);
       const nextLetter = requiredFirstLetter(move.word);
       const turns = game.turnCount + 1;
       await db.update(groupWordChains).set({
         currentWord: move.word,
+        usedWords: JSON.stringify(addWordToHistory(usedWords, move.word)),
         lastUserId: sender.id,
         turnCount: turns,
         updatedAt: now,
@@ -289,12 +294,13 @@ export default async function (message) {
     await db.insert(groupWordChains).values({
       chatId: chat.id,
       currentWord: startWord,
+      usedWords: JSON.stringify([startWord]),
       lastUserId: sender.id,
       turnCount: 0,
       updatedAt: now,
     }).onConflictDoUpdate({
       target: groupWordChains.chatId,
-      set: { currentWord: startWord, lastUserId: sender.id, turnCount: 0, updatedAt: now },
+      set: { currentWord: startWord, usedWords: JSON.stringify([startWord]), lastUserId: sender.id, turnCount: 0, updatedAt: now },
     }).run();
     return reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord)), message.message_id);
   }
@@ -303,7 +309,7 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
-    await db.update(groupWordChains).set({ currentWord: '', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
+    await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
     return reply(chat.id, t(lang, 'wordChainStopped'), message.message_id);
   }
 
