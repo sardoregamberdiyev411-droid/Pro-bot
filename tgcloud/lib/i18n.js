@@ -2,6 +2,7 @@ import { SUPPORTED_LANGUAGES } from './config.js';
 
 const MESSAGES = {
   uz: {
+    groupMenuIntro: "👥 Guruh bo‘limini tanlang:",
     help: "📌 Bosh menyu\nKerakli bo‘limni tugma orqali tanlang.",
     menuSettings: "⚙️ Guruh sozlamalari",
     menuGames: "🎮 O‘yinlar",
@@ -27,7 +28,7 @@ const MESSAGES = {
     communityInfo: "Bot guruh faolligi, suhbat ohangi va ishtirokni umumiy ko‘rsatkichlar asosida kuzatadi. Xabar matnlari saqlanmaydi.",
     statsGroup: (count,messages,leaders)=>`A’zolar: ${count}\nHisoblangan xabarlar: ${messages}\nEng faol 3 a’zo:\n${leaders}`,
     hiddenMenu: "🔒 Yashirin xabar uchun guruhdagi a’zoning xabariga javob berib /sir matn yozing. Ikkala tomon ham botga shaxsiy chatda /start yozgan bo‘lishi kerak.",
-    helpCommands: "Buyruqlar: /start, /yordam, /profil, /til, /qoidalar, /oyinlar, /hazil, /topishmoq, /faollar, /reyting, /bahs, /jamoa, /savol, /zanjir, /yashirin. Eski buyruqlar ham ishlaydi.",
+    helpCommands: "Asosiy buyruqlar: /start, /yordam, /oyin, /guruh, /profil, /reyting, /sir, /til. /oyin ichida barcha o‘yinlar, /guruh ichida guruh sozlamalari va bo‘limlari. Eski buyruqlar ham ishlaydi.",
     gameQuiz: "🧠 Viktorina",
     gamePoll: "🗳 Savol",
     gameRiddle: "🧩 Topishmoq",
@@ -109,6 +110,7 @@ const MESSAGES = {
     stats: (s) => `Bot statistikasi\nFoydalanuvchilar: ${s.users}\nGuruhlar: ${s.groups}\nGuruh xabarlari: ${s.messages}\nOxirgi 7 kunda faol: ${s.active7d}\n30 kundan ortiq nofaol: ${s.inactive30d}\nTillar — O‘zbek: ${s.uz}, Русский: ${s.ru}, English: ${s.en}`, 
   },
   ru: {
+    groupMenuIntro: "👥 Выберите раздел группы:",
     help: "📌 Главное меню\nВыберите нужный раздел кнопкой.",
     menuSettings: "⚙️ Настройки группы",
     menuGames: "🎮 Игры",
@@ -133,8 +135,8 @@ const MESSAGES = {
     gamesInfo: "Выберите игру:",
     communityInfo: "Бот отслеживает общую активность, тон общения и участие. Тексты сообщений не сохраняются.",
     statsGroup: (count,messages,leaders)=>`Участников: ${count}\nУчтено сообщений: ${messages}\nТоп-3 активности:\n${leaders}`,
-    hiddenMenu: "🔒 Ответьте на сообщение участника командой /sir текст. Обе стороны должны сначала отправить боту /start в личном чате.",
-    helpCommands: "Команды: /start, /pomosh, /profil, /yazyk, /pravila, /igry, /shutka, /zagadka, /aktivnye, /reyting, /diskussiya, /komanda, /opros, /cepochka, /sekret. Старые команды тоже работают.",
+    hiddenMenu: "🔒 Ответьте на сообщение участника командой /sekret текст. Обе стороны должны сначала отправить боту /start в личном чате.",
+    helpCommands: "Основные команды: /start, /pomosh, /igra, /gruppa, /profil, /reiting, /sekret, /yazyk. Все игры находятся в /igra, настройки и разделы группы — в /gruppa. Старые команды тоже работают.",
     gameQuiz: "🧠 Викторина",
     gamePoll: "🗳 Опрос",
     gameRiddle: "🧩 Загадка",
@@ -216,6 +218,7 @@ const MESSAGES = {
     stats: (s) => `Статистика бота\nПользователи: ${s.users}\nГруппы: ${s.groups}\nСообщения в группах: ${s.messages}\nАктивны за 7 дней: ${s.active7d}\nНеактивны более 30 дней: ${s.inactive30d}\nЯзыки — узбекский: ${s.uz}, русский: ${s.ru}, английский: ${s.en}`, 
   },
   en: {
+    groupMenuIntro: "👥 Choose a group section:",
     help: "📌 Main menu\nChoose a section using the buttons.",
     menuSettings: "⚙️ Group settings",
     menuGames: "🎮 Games",
@@ -240,8 +243,8 @@ const MESSAGES = {
     gamesInfo: "Choose a game:",
     communityInfo: "The bot tracks aggregate activity, conversation tone, and participation. Message text is not stored.",
     statsGroup: (count,messages,leaders)=>`Members: ${count}\nMessages counted: ${messages}\nTop 3 active members:\n${leaders}`,
-    hiddenMenu: "🔒 Reply to a member’s group message with /sir text. Both people must first send /start to the bot privately.",
-    helpCommands: "Commands: /start, /support, /myprofile, /language, /rules, /games, /joke, /riddle, /activity, /ranking, /debate, /team, /poll, /wordchain, /secret. Legacy commands still work.",
+    hiddenMenu: "🔒 Reply to a member’s group message with /secret text. Both people must first send /start to the bot privately.",
+    helpCommands: "Main commands: /start, /help, /game, /group, /profile, /rating, /secret, /language. All games are inside /game; group settings and sections are inside /group. Legacy commands still work.",
     gameQuiz: "🧠 Quiz",
     gamePoll: "🗳 Poll",
     gameRiddle: "🧩 Riddle",
