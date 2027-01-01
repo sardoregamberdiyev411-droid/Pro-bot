@@ -64,6 +64,10 @@ export const groupMembers = table('group_members', {
   userId: integer('user_id').notNull(),
   firstName: text('first_name').notNull(),
   messagesCount: integer('messages_count').notNull().default(0),
+  playfulCount: integer('playful_count').notNull().default(0),
+  questionCount: integer('question_count').notNull().default(0),
+  emojiCount: integer('emoji_count').notNull().default(0),
+  shortCount: integer('short_count').notNull().default(0),
   lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 }, (t) => ({ groupCountIdx: index('idx_group_members_count').on(t.chatId, t.messagesCount) }));
 
