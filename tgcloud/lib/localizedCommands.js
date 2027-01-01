@@ -9,6 +9,11 @@ const COMMANDS = {
     '/topishmoq': '/topishmoq', '/faollar': '/faollar', '/bahs': '/bahs',
     '/jamoa': '/jamoa', '/savol': '/savol', '/zanjir': '/zanjir',
     '/zanjirni_tugat': '/zanjirstop',
+    '/guruh_tili': '/grouplang', '/ogohlantir': '/warn',
+    '/ogohlantirishlar': '/warnings', '/ogohlantirishni_tozala': '/resetwarns',
+    '/ochir': '/del', '/chekla': '/mute',
+    '/moderatsiyani_yoq': '/modon', '/moderatsiyani_ochir': '/modoff',
+    '/guruh_holati': '/modstatus',
   },
   ru: {
     '/igra': '/games', '/gruppa': '/groupmenu', '/profil': '/profile',
@@ -19,6 +24,11 @@ const COMMANDS = {
     '/shutka': '/hazil', '/zagadka': '/topishmoq', '/aktivnye': '/faollar',
     '/diskussiya': '/bahs', '/komanda': '/jamoa', '/opros': '/savol',
     '/cepochka': '/zanjir', '/stopcepochki': '/zanjirstop',
+    '/yazyk_gruppy': '/grouplang', '/pred': '/warn',
+    '/predy': '/warnings', '/sbros_pred': '/resetwarns',
+    '/udalit': '/del', '/mut': '/mute',
+    '/moder_vkl': '/modon', '/moder_vykl': '/modoff',
+    '/status_moder': '/modstatus',
   },
   en: {
     '/game': '/games', '/group': '/groupmenu', '/profile': '/profile',
@@ -30,6 +40,10 @@ const COMMANDS = {
     '/ranking': '/reyting', '/debate': '/bahs', '/team': '/jamoa',
     '/poll': '/savol', '/wordchain': '/zanjir', '/stopchain': '/zanjirstop',
     '/groupadmin': '/groupadmin', '/moderation': '/modstatus',
+    '/grouplanguage': '/grouplang', '/warn': '/warn',
+    '/warnings': '/warnings', '/clearwarnings': '/resetwarns',
+    '/delete': '/del', '/restrict': '/mute',
+    '/moderationon': '/modon', '/moderationoff': '/modoff',
   },
 };
 
