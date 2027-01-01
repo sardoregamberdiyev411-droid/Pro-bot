@@ -40,3 +40,11 @@ test('daily start words are deterministic and history prevents repeats', () => {
   assert.equal(hasWordBeenUsed(["o‘zbekiston"], "o'zbekiston"), true);
   assert.equal(hasWordBeenUsed(history, 'daraxt'), false);
 });
+
+test('word-chain replies must target the exact current bot prompt message', () => {
+  const game = { promptMessageId: 12345 };
+  assert.equal(isExpectedWordChainReply(game, 12345), true);
+  assert.equal(isExpectedWordChainReply(game, 12346), false);
+  assert.equal(isExpectedWordChainReply({ promptMessageId: 0 }, 12345), false);
+  assert.equal(isExpectedWordChainReply(null, 12345), false);
+});
