@@ -57,7 +57,8 @@ test('rendered stage controls use compact callback data', () => {
 test('automatic games are due every 30 minutes without replacing a fresh game', () => {
   assert.equal(shouldStartAutomaticGame(1000, 1000 + 1799), false);
   assert.equal(shouldStartAutomaticGame(1000, 1000 + 1800), true);
-  assert.equal(shouldStartAutomaticGame(1000, 1000 + 1800, { status: 'active', updatedAt: 1700 }), false);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 1800, { status: 'active', startedAt: 1700, updatedAt: 2800 }), false);
+  assert.equal(shouldStartAutomaticGame(1000, 1000 + 3600, { status: 'active', startedAt: 1000, updatedAt: 3500 }), true);
   assert.equal(shouldStartAutomaticGame(1000, 1000 + 3600, { status: 'active', updatedAt: 1000 }), true);
   assert.equal(shouldStartAutomaticGame(1000, 1000 + 3600, { status: 'finished', updatedAt: 3500 }), true);
 });
