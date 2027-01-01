@@ -11,13 +11,17 @@ export function normalizeWord(value = '') {
   return /^[\p{L}]+(?:'[\p{L}]+)*$/u.test(word) ? word : null;
 }
 
-export function requiredFirstLetter(word = '') {
+export function requiredFirstLetter(word = '', language = 'uz') {
   const normalized = normalizeWord(word);
   if (!normalized) return null;
   const letters = Array.from(normalized.replace(/'/gu, ''));
   if (!letters.length) return null;
   const last = letters[letters.length - 1];
-  if ((last === 'ь' || last === 'ъ') && letters.length > 1) return letters[letters.length - 2];
+  if (language === 'ru' && (last === 'ь' || last === 'ъ') && letters.length > 1) return letters[letters.length - 2];
+  if (language === 'uz' && letters.length > 1) {
+    const pair = letters.slice(-2).join('');
+    if (['sh', 'ch', 'ng'].includes(pair)) return pair;
+  }
   return last;
 }
 
@@ -36,11 +40,14 @@ export function dailyStartWord(language = 'uz', seed = 0) {
 
 export function hasWordBeenUsed(history, word) {
   if (!Array.isArray(history)) return false;
-  return history.includes(String(word).toLocaleLowerCase());
+  const normalized = normalizeWord(word);
+  if (!normalized) return false;
+  return history.some((entry) => normalizeWord(entry) === normalized);
 }
 
 export function addWordToHistory(history, word) {
   const safeHistory = Array.isArray(history) ? history : [];
-  const normalized = String(word).toLocaleLowerCase();
+  const normalized = normalizeWord(word);
+  if (!normalized) return Array.isArray(safeHistory) ? safeHistory.slice(-100) : [];
   return [...safeHistory, normalized].slice(-100);
 }
