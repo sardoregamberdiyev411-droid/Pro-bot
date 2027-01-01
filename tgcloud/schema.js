@@ -34,6 +34,9 @@ export const groupRateLimits = table('group_rate_limits', {
 export const groupSettings = table('group_settings', {
   chatId: integer('chat_id').primaryKey(),
   moderationEnabled: integer('moderation_enabled').notNull().default(1),
+  language: text('language').notNull().default('uz'),
+  autoEventsEnabled: integer('auto_events_enabled').notNull().default(1),
+  lastEventAt: integer('last_event_at').notNull().default(0),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });
 
@@ -69,3 +72,14 @@ export const groupWordChains = table('group_word_chains', {
   turnCount: integer('turn_count').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 });
+
+
+// Warning counters are scoped to one member in one group.
+export const groupWarnings = table('group_warnings', {
+  key: text('key').primaryKey(),
+  chatId: integer('chat_id').notNull(),
+  userId: integer('user_id').notNull(),
+  firstName: text('first_name').notNull(),
+  count: integer('count').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+}, (t) => ({ groupUserIdx: index('idx_group_warnings_chat_user').on(t.chatId, t.userId) }));

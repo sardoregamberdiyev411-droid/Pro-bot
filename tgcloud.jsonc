@@ -1,3 +1,9 @@
 {
-  "$schema": "https://core.telegram.org/bots/serverless/tgcloud.schema.json"
+  "$schema": "https://core.telegram.org/bots/serverless/tgcloud.schema.json",
+  "schedules": {
+    "group-events": {
+      "task": "groupEvents",
+      "cron": "0 * * * *"
+    }
+  }
 }
