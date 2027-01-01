@@ -39,6 +39,8 @@ export const groupSettings = table('group_settings', {
   language: text('language').notNull().default('uz'),
   autoEventsEnabled: integer('auto_events_enabled').notNull().default(1),
   autoMuteEnabled: integer('auto_mute_enabled').notNull().default(0),
+  antiLinksEnabled: integer('anti_links_enabled').notNull().default(0),
+  antiMentionsEnabled: integer('anti_mentions_enabled').notNull().default(0),
   lastEventAt: integer('last_event_at').notNull().default(0),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });
