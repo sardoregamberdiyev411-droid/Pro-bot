@@ -48,3 +48,15 @@ test('group admin panel describes button-based event controls', () => {
     assert.doesNotMatch(panel, /\/events/);
   }
 });
+
+
+test('group statistics include the three most active members', () => {
+  for (const lang of ['uz', 'ru', 'en']) {
+    const output = t(lang, 'statsGroup', 14, 280, '1. Ali — 70\\n2. Vali — 55\\n3. Salim — 40');
+    assert.match(output, /14/);
+    assert.match(output, /280/);
+    assert.match(output, /Ali/);
+    assert.match(output, /Vali/);
+    assert.match(output, /Salim/);
+  }
+});
