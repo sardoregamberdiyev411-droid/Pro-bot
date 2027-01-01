@@ -24,3 +24,17 @@ test('welcome text uses the selected language', () => {
   assert.match(t('ru', 'welcome', 'Alex'), /Добро пожаловать, Alex/);
   assert.match(t('en', 'welcome', 'Sam'), /Welcome, Sam/);
 });
+
+test('admin statistics include activity and language breakdown in all languages', () => {
+  const sample = { users: 20, groups: 3, messages: 450, active7d: 12, inactive30d: 2, uz: 10, ru: 6, en: 4 };
+  for (const lang of ['uz', 'ru', 'en']) {
+    const output = t(lang, 'stats', sample);
+    assert.match(output, /20/);
+    assert.match(output, /450/);
+    assert.match(output, /12/);
+    assert.match(output, /2/);
+    assert.match(output, /10/);
+    assert.match(output, /6/);
+    assert.match(output, /4/);
+  }
+});
