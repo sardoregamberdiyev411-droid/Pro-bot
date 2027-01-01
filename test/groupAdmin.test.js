@@ -44,6 +44,7 @@ test('interactive menu sections and controls are translated in every language', 
       'menuHelp', 'settingsTitle', 'gamesInfo', 'communityInfo', 'hiddenMenu',
       'toggleMod', 'toggleEvents', 'toggleAutoMute', 'toggleLinks', 'toggleMentions',
       'gameQuiz', 'gamePoll', 'gameRiddle', 'gameDebate', 'gameChallenge', 'gameJoke', 'gameChain',
+      'gameDetective', 'gameRoles', 'gameSurvival', 'gameTeams',
     ]) {
       assert.ok(t(language, key), key + ' missing for ' + language);
     }
