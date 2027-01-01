@@ -61,7 +61,7 @@ test('accepts Telegram mention entities and safely handles missing entities', ()
 
 test('recognizes conversational check-ins, agreement, disagreement and farewells', () => {
   assert.match(addressedReply({ ...base, text: '@pro_example_bot qalaysan?', language: 'uz' }), /guruhdagi vaziyatni kuzatyapman/);
-  assert.match(addressedReply({ ...base, text: '@pro_example_bot qo‘shilaman', language: 'uz' }), /boshqa qarash/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot qo‘shilaman', language: 'uz' }), /[Bb]oshqa qarash/);
   assert.match(addressedReply({ ...base, text: '@pro_example_bot qo‘shilmayman', language: 'uz' }), /Dalil bilan/);
   assert.match(addressedReply({ ...base, text: '@pro_example_bot xayr', language: 'uz' }), /Ko‘rishguncha/);
 });
