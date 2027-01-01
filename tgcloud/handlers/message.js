@@ -247,7 +247,8 @@ export default async function (message) {
     return reply(chat.id, t(lang, enabled ? 'modTurnedOn' : 'modTurnedOff'), message.message_id);
   }
 
-  if (!isPrivate && text && await moderationEnabled(chat.id)) {
+  if (!isPrivate && text && (await moderationEnabled(chat.id)
+    || (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.autoMuteEnabled === 1)) {
     const now = Math.floor(Date.now() / 1000);
     const rateKey = `${chat.id}:${sender.id}`;
     const previous = await db.select().from(groupRateLimits).where(eq(groupRateLimits.key, rateKey)).get();
