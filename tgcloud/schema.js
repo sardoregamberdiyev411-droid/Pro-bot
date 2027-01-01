@@ -58,3 +58,13 @@ export const groupMembers = table('group_members', {
   messagesCount: integer('messages_count').notNull().default(0),
   lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 }, (t) => ({ groupCountIdx: index('idx_group_members_count').on(t.chatId, t.messagesCount) }));
+
+
+// Active group word-chain state; only the current word and turn metadata are stored.
+export const groupWordChains = table('group_word_chains', {
+  chatId: integer('chat_id').primaryKey(),
+  currentWord: text('current_word').notNull(),
+  lastUserId: integer('last_user_id').notNull(),
+  turnCount: integer('turn_count').notNull().default(0),
+  updatedAt: integer('updated_at').notNull(),
+});
