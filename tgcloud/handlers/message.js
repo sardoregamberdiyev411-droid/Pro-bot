@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupRateLimits, groupSettings, riddleScores } from '../schema.js';
+import { users, chats, groupMembers, groupRateLimits, groupSettings, riddleScores } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -108,6 +108,25 @@ export default async function (message) {
 
   if (Array.isArray(message.new_chat_members) && message.new_chat_members.length) {
     await welcomeNewMembers(message);
+  }
+
+  if (!isPrivate) {
+    const memberKey = `${chat.id}:${sender.id}`;
+    await db.insert(groupMembers).values({
+      key: memberKey,
+      chatId: chat.id,
+      userId: sender.id,
+      firstName: (sender.first_name || 'User').slice(0, 40),
+      messagesCount: 1,
+      lastSeenAt: new Date(),
+    }).onConflictDoUpdate({
+      target: groupMembers.key,
+      set: {
+        firstName: (sender.first_name || 'User').slice(0, 40),
+        messagesCount: sql`${groupMembers.messagesCount} + 1`,
+        lastSeenAt: new Date(),
+      },
+    }).run();
   }
 
   if (!isPrivate && ['/modstatus', '/modon', '/modoff'].includes(command)) {
@@ -241,6 +260,17 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     const riddle = dailyRiddle(lang, Math.floor(Date.now() / 86400000));
     return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
+  }
+
+  if (command === '/faollar') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const members = await db.select().from(groupMembers)
+      .where(eq(groupMembers.chatId, chat.id))
+      .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`)
+      .limit(10).all();
+    if (!members.length) return reply(chat.id, t(lang, 'activityNoMembers'), message.message_id);
+    const lines = members.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.messagesCount}`);
+    return reply(chat.id, t(lang, 'activityLeaderboard', lines.join('\\n')), message.message_id);
   }
 
   if (command === '/reyting') {
