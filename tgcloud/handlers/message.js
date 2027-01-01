@@ -180,7 +180,7 @@ export default async function (message) {
       return reply(chat.id, t(userLanguage, 'hiddenStartRecipient'), message.message_id);
     }
     const senderName = (sender.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
-    const recipientName = (target.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+    const recipientName = (target.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
     try {
       await api.sendMessage({ chat_id: target.id, text: t(languageOf(recipientRecord.language), 'hiddenReceived', senderName, body) });
       await api.sendMessage({ chat_id: sender.id, text: t(userLanguage, 'hiddenSent', recipientName, body) });
