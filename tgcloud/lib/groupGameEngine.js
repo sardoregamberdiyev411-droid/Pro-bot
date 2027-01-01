@@ -10,7 +10,7 @@ const TEXT = {
       ],
     },
     roles: {
-      title: '🎭 Maxfiy rollar: Ishonch sinovi',
+      title: '🎭 Ishonch sinovi: Qarorlar zanjiri',
       intro: 'Har bosqichda guruh umumiy qaror qabul qiladi. Kimdir ehtiyotkor, kimdir tavakkalchi yo‘lni taklif qiladi. Ovozlar yo‘nalishni belgilaydi.',
       stages: [
         { scene: '1/3 — Guruh muhim loyiha uchun bitta reja tanlashi kerak. Qaysi yo‘l?', options: ['Hamma ma’lumotni ochish', 'Ma’lumotni kichik guruhda tekshirish', 'Tez qaror qilib boshlash'] },
@@ -43,7 +43,7 @@ const TEXT = {
       { scene: '🔎 2/3 — Один свидетель ошибся во времени, а запись связи меняет последовательность. Какая улика важнее?', options: ['Независимая запись времени', 'Совпадения в двух показаниях', 'Деталь противоречивого сообщения'] },
       { scene: '⚖️ 3/3 — Выберите итог расследования.', options: ['Показания поняли неверно', 'В хронологии есть пробел', 'Данных пока недостаточно'] },
     ] },
-    roles: { title: '🎭 Скрытые роли: Проверка доверия', intro: 'На каждом этапе группа принимает общее решение. Голоса меняют направление истории.', stages: [
+    roles: { title: '🎭 Испытание доверия: Цепочка решений', intro: 'На каждом этапе группа принимает общее решение. Голоса меняют направление истории.', stages: [
       { scene: '1/3 — Нужно выбрать план общего проекта. Какой путь?', options: ['Открыть всю информацию', 'Проверить данные малой группой', 'Быстро начать действовать'] },
       { scene: '2/3 — Возник спор. Как восстановить доверие?', options: ['Каждый показывает аргументы', 'Перераспределить задачи', 'Выбрать нейтрального судью'] },
       { scene: '3/3 — Как завершить проект?', options: ['Общее соглашение', 'Проверить отдельные планы', 'Решить большинством'] },
@@ -65,7 +65,7 @@ const TEXT = {
       { scene: '🔎 2/3 — One witness got the time wrong; the connection log changes the sequence. Which clue matters most?', options: ['Independent timestamp', 'Overlap in two accounts', 'Detail in the conflicting message'] },
       { scene: '⚖️ 3/3 — Choose the investigation’s conclusion.', options: ['The testimony was misread', 'The timeline has a hidden gap', 'There is not enough evidence yet'] },
     ] },
-    roles: { title: '🎭 Hidden Roles: Trust Test', intro: 'The group makes a shared decision at each stage. Votes change the direction of the story.', stages: [
+    roles: { title: '🎭 Trust Test: Chain of Decisions', intro: 'The group makes a shared decision at each stage. Votes change the direction of the story.', stages: [
       { scene: '1/3 — The group must choose a plan for a shared project. Which route?', options: ['Share all information', 'Verify information in a small team', 'Make a quick start'] },
       { scene: '2/3 — A disagreement appears. How do you rebuild trust?', options: ['Everyone presents evidence', 'Redistribute responsibilities', 'Choose a neutral referee'] },
       { scene: '3/3 — How should the group finish?', options: ['Reach a shared agreement', 'Test separate plans', 'Decide by majority vote'] },
