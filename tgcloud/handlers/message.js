@@ -3,6 +3,7 @@ import { sql, eq, or } from 'sdk/db';
 import { users, chats } from '../schema.js';
 import { OWNER_USER_ID } from '../lib/config.js';
 import { languageOf, t } from '../lib/i18n.js';
+import { groupPulse } from '../lib/groupPulse.js';
 
 function commandOf(text = '') {
   const first = text.trim().split(/\s+/, 1)[0] || '';
@@ -76,6 +77,12 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/pulse') {
+    if (isPrivate) return reply(chat.id, 'Bu buyruq guruh ichida ishlaydi.');
+    const group = await db.select().from(chats).where(eq(chats.chatId, chat.id)).get();
+    return reply(chat.id, groupPulse(lang, group?.messagesCount || 0), message.message_id);
   }
 
   if (command === '/admin') {
