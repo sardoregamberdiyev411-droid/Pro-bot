@@ -1,5 +1,5 @@
 import { api, db } from 'sdk';
-import { sql, eq } from 'sdk/db';
+import { sql, eq, or } from 'sdk/db';
 import { users, chats } from '../schema.js';
 import { OWNER_USER_ID } from '../lib/config.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -84,7 +84,7 @@ export default async function (message) {
     }
     const stats = {
       users: await db.$count(users),
-      groups: await db.$count(chats),
+      groups: await db.$count(chats, or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'))),
       messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).get())?.total || 0,
     };
     return reply(chat.id, t(lang, 'stats', stats));
