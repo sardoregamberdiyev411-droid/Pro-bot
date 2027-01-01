@@ -449,6 +449,9 @@ export default async function (message) {
 
   if (command === '/groupmenu') {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) {
+      return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+    }
     return reply(chat.id, t(lang, 'groupMenuIntro'), message.message_id, {
       inline_keyboard: [
         [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
