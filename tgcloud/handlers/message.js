@@ -7,6 +7,7 @@ import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
+import { dailyGroupChallenge } from '../lib/groupChallenge.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
@@ -282,6 +283,20 @@ export default async function (message) {
     if (!scores.length) return reply(chat.id, t(lang, 'riddleNoScores'), message.message_id);
     const lines = scores.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.points}`);
     return reply(chat.id, t(lang, 'riddleLeaderboard', lines.join('\n')), message.message_id);
+  }
+
+  if (command === '/jamoa') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const challenge = dailyGroupChallenge(lang, Math.floor(Date.now() / 86400000));
+    await reply(chat.id, challenge.intro, message.message_id);
+    return api.sendPoll({
+      chat_id: chat.id,
+      question: challenge.question,
+      options: challenge.options,
+      is_anonymous: false,
+      allows_multiple_answers: false,
+      open_period: 300,
+    });
   }
 
   if (command === '/savol') {
