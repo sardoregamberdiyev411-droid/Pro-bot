@@ -78,6 +78,7 @@ export const groupWordChains = table('group_word_chains', {
   currentWord: text('current_word').notNull(),
   usedWords: text('used_words').notNull().default('[]'),
   lastUserId: integer('last_user_id').notNull(),
+  promptMessageId: integer('prompt_message_id').notNull().default(0),
   turnCount: integer('turn_count').notNull().default(0),
   updatedAt: integer('updated_at').notNull(),
 });
