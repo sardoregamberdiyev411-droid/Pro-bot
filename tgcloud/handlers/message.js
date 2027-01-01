@@ -5,7 +5,7 @@ import { OWNER_USER_ID } from '../lib/config.js';
 import { languageOf, t } from '../lib/i18n.js';
 
 function commandOf(text = '') {
-  const first = text.trim().split(/\\s+/, 1)[0] || '';
+  const first = text.trim().split(/\s+/, 1)[0] || '';
   return first.split('@')[0].toLowerCase();
 }
 
@@ -72,7 +72,7 @@ export default async function (message) {
 
   if (command === '/lang') {
     if (!isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
-    const requested = text.trim().split(/\\s+/)[1]?.toLowerCase();
+    const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
