@@ -1,5 +1,5 @@
 import { api, db } from 'sdk';
-import { users, groupSettings, groupMembers, chats, groupWordChains } from '../schema.js';
+import { users, groupSettings, groupMembers, chats, groupWordChains, groupGames } from '../schema.js';
 import { eq, sql } from 'sdk/db';
 import { isGroupAdministrator } from '../lib/moderation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -10,6 +10,7 @@ import { dailyDebate } from '../lib/debate.js';
 import { dailyRiddle } from '../lib/riddle.js';
 import { dailyJoke } from '../lib/jokes.js';
 import { dailyStartWord } from '../lib/wordChain.js';
+import { startGroupGame, castGroupGameVote, resolveGroupGameStage, renderGroupGame } from '../lib/groupGameEngine.js';
 
 async function settingsFor(chatId) {
   let settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
@@ -66,6 +67,8 @@ async function showMenu(query, key, lang, chatId) {
       [{ text: t(lang, 'gameQuiz'), callback_data: 'game:quiz' }, { text: t(lang, 'gamePoll'), callback_data: 'game:poll' }],
       [{ text: t(lang, 'gameRiddle'), callback_data: 'game:riddle' }, { text: t(lang, 'gameDebate'), callback_data: 'game:debate' }],
       [{ text: t(lang, 'gameChallenge'), callback_data: 'game:challenge' }, { text: t(lang, 'gameJoke'), callback_data: 'game:joke' }],
+      [{ text: '🕵️ Detektiv', callback_data: 'story:start:detective' }, { text: '🎭 Maxfiy rollar', callback_data: 'story:start:roles' }],
+      [{ text: '🏝 Omon qolish', callback_data: 'story:start:survival' }, { text: '⚔️ Jamoaviy strategiya', callback_data: 'story:start:teams' }],
       [{ text: t(lang, 'gameChain'), callback_data: 'game:chain' }],
       [{ text: t(lang, 'menuBack'), callback_data: 'menu:home' }],
     ] };
@@ -142,6 +145,55 @@ export default async function (query) {
         reply_markup: settingsKeyboard(language, updated),
       });
       await api.answerCallbackQuery({ callback_query_id: query.id });
+    } catch {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'eventsUpdateError'), show_alert: true });
+    }
+    return;
+  }
+
+  const storyStart = /^story:start:(detective|roles|survival|teams)$/.exec(query.data || '');
+  const storyVote = /^story:vote:(detective|roles|survival|teams):([0-2])$/.exec(query.data || '');
+  const storyResolve = /^story:resolve:(detective|roles|survival|teams)$/.exec(query.data || '');
+  if (storyStart || storyVote || storyResolve) {
+    if (!groupContext) {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
+      return;
+    }
+    try {
+      const kind = (storyStart || storyVote || storyResolve)[1];
+      let state;
+      if (storyStart) {
+        state = startGroupGame(language, kind);
+      } else {
+        const saved = await db.select().from(groupGames).where(eq(groupGames.chatId, chatId)).get();
+        state = saved ? JSON.parse(saved.state) : null;
+        if (!state || state.kind !== kind) {
+          await api.answerCallbackQuery({ callback_query_id: query.id, text: language === 'ru' ? 'Эта игра уже завершена или заменена.' : language === 'en' ? 'This game has ended or been replaced.' : 'Bu o‘yin tugagan yoki yangisiga almashtirilgan.', show_alert: true });
+          return;
+        }
+        if (storyVote) {
+          state = castGroupGameVote(state, query.from.id, Number(storyVote[2]));
+        } else {
+          state = resolveGroupGameStage(state);
+          if (!state) {
+            await api.answerCallbackQuery({ callback_query_id: query.id, text: language === 'ru' ? 'Нужно минимум два участника.' : language === 'en' ? 'At least two players are required.' : 'Kamida ikki ishtirokchi ovoz berishi kerak.', show_alert: true });
+            return;
+          }
+        }
+      }
+      await db.insert(groupGames).values({
+        chatId, state: JSON.stringify(state), updatedAt: Math.floor(Date.now() / 1000),
+      }).onConflictDoUpdate({
+        target: groupGames.chatId,
+        set: { state: JSON.stringify(state), updatedAt: Math.floor(Date.now() / 1000) },
+      }).run();
+      const view = renderGroupGame(language, state);
+      await api.editMessageText({
+        chat_id: chatId, message_id: query.message.message_id,
+        text: view.text,
+        reply_markup: { inline_keyboard: view.keyboard },
+      });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: storyVote ? (language === 'ru' ? 'Голос учтён.' : language === 'en' ? 'Vote counted.' : 'Ovozingiz qabul qilindi.') : '' });
     } catch {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'eventsUpdateError'), show_alert: true });
     }
