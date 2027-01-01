@@ -67,8 +67,8 @@ async function showMenu(query, key, lang, chatId) {
       [{ text: t(lang, 'gameQuiz'), callback_data: 'game:quiz' }, { text: t(lang, 'gamePoll'), callback_data: 'game:poll' }],
       [{ text: t(lang, 'gameRiddle'), callback_data: 'game:riddle' }, { text: t(lang, 'gameDebate'), callback_data: 'game:debate' }],
       [{ text: t(lang, 'gameChallenge'), callback_data: 'game:challenge' }, { text: t(lang, 'gameJoke'), callback_data: 'game:joke' }],
-      [{ text: '🕵️ Detektiv', callback_data: 'story:start:detective' }, { text: '🎭 Maxfiy rollar', callback_data: 'story:start:roles' }],
-      [{ text: '🏝 Omon qolish', callback_data: 'story:start:survival' }, { text: '⚔️ Jamoaviy strategiya', callback_data: 'story:start:teams' }],
+      [{ text: t(lang, 'gameDetective'), callback_data: 'story:start:detective' }, { text: t(lang, 'gameRoles'), callback_data: 'story:start:roles' }],
+      [{ text: t(lang, 'gameSurvival'), callback_data: 'story:start:survival' }, { text: t(lang, 'gameTeams'), callback_data: 'story:start:teams' }],
       [{ text: t(lang, 'gameChain'), callback_data: 'game:chain' }],
       [{ text: t(lang, 'menuBack'), callback_data: 'menu:home' }],
     ] };
