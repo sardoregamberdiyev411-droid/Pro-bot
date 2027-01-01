@@ -30,7 +30,8 @@ export default async function (query) {
         chat_id: chatId,
         message_id: query.message.message_id,
         text: t(language, 'groupAdminPanel', settings?.language || 'uz',
-          settings?.moderationEnabled === 0 ? 'OFF' : 'ON', enabled ? 'ON' : 'OFF'),
+          settings?.moderationEnabled === 0 ? 'OFF' : 'ON', enabled ? 'ON' : 'OFF',
+          settings?.autoMuteEnabled === 1 ? 'ON' : 'OFF'),
         reply_markup: { inline_keyboard: [
           [{ text: t(language, enabled ? 'eventsOffButton' : 'eventsOnButton'), callback_data: enabled ? 'events:off' : 'events:on' }],
           [{ text: t(language, settings?.autoMuteEnabled === 1 ? 'autoMuteOffButton' : 'autoMuteOnButton'), callback_data: settings?.autoMuteEnabled === 1 ? 'automute:off' : 'automute:on' }],
