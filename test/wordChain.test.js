@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dailyStartWord, normalizeWord, requiredFirstLetter, validateNextWord } from '../tgcloud/lib/wordChain.js';
+import { addWordToHistory, dailyStartWord, hasWordBeenUsed, normalizeWord, requiredFirstLetter, validateNextWord } from '../tgcloud/lib/wordChain.js';
 
 test('daily start word is stable and falls back to Uzbek', () => {
   assert.equal(dailyStartWord('uz', 4), dailyStartWord('uz', 4));
@@ -20,4 +20,12 @@ test('next word must start with previous final letter', () => {
 
 test('Russian soft sign uses the preceding letter', () => {
   assert.equal(requiredFirstLetter('словарь'), 'р');
+});
+
+test('used words are tracked case-insensitively and history is bounded', () => {
+  const history = addWordToHistory(['kitob'], 'Bahor');
+  assert.equal(hasWordBeenUsed(history, 'BAHOR'), true);
+  assert.equal(hasWordBeenUsed(history, 'daraxt'), false);
+  assert.equal(addWordToHistory(null, 'salom').length, 1);
+  assert.equal(addWordToHistory(Array.from({ length: 100 }, (_, i) => String(i)), 'new').length, 100);
 });
