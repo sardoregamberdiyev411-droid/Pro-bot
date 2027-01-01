@@ -32,9 +32,7 @@ async function welcomeNewMembers(message) {
   }
 
   for (const [lang, names] of byLanguage) {
-    const shownNames = names.slice(0, 5).join(', ');
-    const suffix = names.length > 5 ? ` va yana ${names.length - 5} kishi` : '';
-    await reply(message.chat.id, t(lang, 'welcome', shownNames + suffix));
+    await reply(message.chat.id, t(lang, 'welcome', names.slice(0, 5).join(', ')));
   }
 }
 
