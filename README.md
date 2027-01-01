@@ -15,7 +15,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Guruhlar va foydalanuvchilar faolligi bo‘yicha hisoblagichlar.
 - Egasi uchun shaxsiy admin statistikasi: umumiy foydalanuvchilar, guruhlar, guruh xabarlari, oxirgi 7 kunlik faollik, 30 kundan ortiq nofaol foydalanuvchilar va til taqsimoti.
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
-- Xabarlarning to‘liq matni standart holatda saqlanmaydi.
+- Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa, kontekstga mos dastlabki javoblar (bot username sozlangach).\n- Xabarlarning to‘liq matni standart holatda saqlanmaydi.
 
 ## Ishga tushirish
 
@@ -29,10 +29,10 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 
 ## Sozlash va maxfiylik
 
-`tgcloud/lib/config.js` ichidagi `OWNER_USER_ID` qiymatini bot egasining raqamli Telegram ID raqamiga almashtiring. Bot tokeni yoki Serverless CLI maxfiy tokenini repozitoriyga joylamang.
+`tgcloud/lib/config.js` ichidagi `OWNER_USER_ID` qiymatini bot egasining raqamli Telegram ID raqamiga, `BOT_USERNAME` qiymatini esa bot username'iga (`@` belgisiz) almashtiring. Bot tokeni yoki Serverless CLI maxfiy tokenini repozitoriyga joylamang.
 
 Bot faollik hisoblagichlari va texnik hodisalarni qayd etadi. Shaxsiy profil faqat profil egasiga ko‘rsatiladi. Guruh xabarlarining to‘liq matni standart holatda arxivlanmaydi.
 
 ## Hozirgi cheklovlar
 
-`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va kengaytirilgan moderatsiya qoidalari hali qo‘shilmagan.
+`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va kengaytirilgan moderatsiya qoidalari hali qo‘shilmagan. Hozirgi murojaat javoblari kichik qoida to‘plamiga asoslanadi; ular hali katta til modeli bilan yaratilmaydi.
