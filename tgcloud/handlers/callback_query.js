@@ -3,6 +3,7 @@ import { users, groupSettings, groupMembers, chats, groupWordChains, groupGames 
 import { eq, sql } from 'sdk/db';
 import { isGroupAdministrator } from '../lib/moderation.js';
 import { languageOf, t } from '../lib/i18n.js';
+import { syncChatCommands } from '../lib/commandMenu.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
@@ -338,5 +339,8 @@ export default async function (query) {
     target: users.tgId,
     set: { firstName: person.first_name || '', username: person.username || null, language: selected, lastSeenAt: new Date() },
   }).run();
+  if (query.message?.chat?.type === 'private') {
+    try { await syncChatCommands(api, query.message.chat.id, selected); } catch { /* The selected language remains saved. */ }
+  }
   await api.answerCallbackQuery({ callback_query_id: query.id, text: t(selected, 'langSet') + selected });
 }
