@@ -33,8 +33,8 @@ function mainKeyboard(lang) {
   ] };
 }
 
-function backKeyboard(lang) {
-  return { inline_keyboard: [[{ text: t(lang, 'menuBack'), callback_data: 'menu:home' }]] };
+function backKeyboard(lang, target = 'home') {
+  return { inline_keyboard: [[{ text: t(lang, 'menuBack'), callback_data: `menu:${target}` }]] };
 }
 
 function settingsKeyboard(lang, s) {
@@ -104,7 +104,7 @@ export default async function (query) {
     ? (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get())?.language
     : (await db.select().from(users).where(eq(users.tgId, query.from?.id)).get())?.language) || query.from?.language_code?.slice(0, 2));
 
-  const menuMatch = /^menu:(home|settings|games|community|stats|hidden|help)$/.exec(query.data || '');
+  const menuMatch = /^menu:(home|settings|controls|moderation|warnings|automation|games|community|stats|hidden|help)$/.exec(query.data || '');
   if (menuMatch) {
     if (!groupContext) {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
