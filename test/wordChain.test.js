@@ -17,7 +17,9 @@ test('required next letter uses the final actual letter, not an apostrophe', () 
   assert.equal(requiredFirstLetter('o‘zbek'), 'k');
   assert.equal(requiredFirstLetter('g‘isht'), 't');
   assert.equal(requiredFirstLetter('город'), 'д');
-  assert.equal(requiredFirstLetter('соль'), 'л');
+  assert.equal(requiredFirstLetter('соль', 'ru'), 'л');
+  assert.equal(requiredFirstLetter('qush', 'uz'), 'sh');
+  assert.equal(requiredFirstLetter('qoch', 'uz'), 'ch');
 });
 
 test('next word validation normalizes apostrophe variants and checks the chain', () => {
@@ -32,5 +34,6 @@ test('daily start words are deterministic and history prevents repeats', () => {
   assert.equal(dailyStartWord('uz', 0), 'kitob');
   const history = addWordToHistory(['kitob'], 'O‘zbekiston');
   assert.equal(hasWordBeenUsed(history, "o'zbekiston"), true);
+  assert.equal(hasWordBeenUsed(["o‘zbekiston"], "o'zbekiston"), true);
   assert.equal(hasWordBeenUsed(history, 'daraxt'), false);
 });
