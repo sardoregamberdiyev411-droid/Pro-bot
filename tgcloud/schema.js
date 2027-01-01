@@ -2,6 +2,7 @@ import { table, integer, text, index, sql } from 'sdk/db';
 
 export const users = table('users', {
   tgId: integer('tg_id').primaryKey(),
+  privateStarted: integer('private_started').notNull().default(0),
   firstName: text('first_name'),
   username: text('username'),
   language: text('language').notNull().default('uz'),
