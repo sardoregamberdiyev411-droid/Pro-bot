@@ -9,6 +9,7 @@ import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
+import { dailyJoke } from '../lib/jokes.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -229,6 +230,11 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/hazil') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    return reply(chat.id, `😄 ${dailyJoke(lang, Math.floor(Date.now() / 86400000))}`, message.message_id);
   }
 
   if (command === '/topishmoq') {
