@@ -15,7 +15,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Guruhlar va foydalanuvchilar faolligi bo‘yicha hisoblagichlar.
 - Egasi uchun shaxsiy admin statistikasi: umumiy foydalanuvchilar, guruhlar, guruh xabarlari, oxirgi 7 kunlik faollik, 30 kundan ortiq nofaol foydalanuvchilar va til taqsimoti.
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
-- Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa javoblar.
+- Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa javoblar; username to‘liq mosligi tekshiriladi, email va URL ichidagi o‘xshash matnlar murojaat hisoblanmaydi.
 - Joriy xabardagi so‘zlar va belgilar asosida hazilona yoki jiddiy ohangni ajratish; matn saqlanmaydi.
 - Xabarlarning to‘liq matni standart holatda saqlanmaydi.
 
