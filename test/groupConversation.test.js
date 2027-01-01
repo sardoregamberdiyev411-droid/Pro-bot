@@ -75,3 +75,24 @@ test('supports conversational intents in Russian and English', () => {
 test('challenge replies stay neutral and do not target group members', () => {
   assert.match(addressedReply({ ...base, text: '@pro_example_bot isbotla', language: 'uz' }), /baholash mezoni hammaga bir xil/);
 });
+
+
+test('adapts neutral replies to aggregate member conversation style', () => {
+  const playful = addressedReply({
+    ...base, text: '@pro_example_bot davom etamiz', language: 'uz',
+    styleProfile: { messagesCount: 12, playfulCount: 5, questionCount: 1, emojiCount: 5, shortCount: 4 },
+  });
+  assert.match(playful, /Hazilni tushundim/);
+
+  const questioner = addressedReply({
+    ...base, text: '@pro_example_bot davom etamiz', language: 'uz',
+    styleProfile: { messagesCount: 12, playfulCount: 1, questionCount: 5, emojiCount: 0, shortCount: 2 },
+  });
+  assert.match(questioner, /Savolni tashlang/);
+
+  const concise = addressedReply({
+    ...base, text: '@pro_example_bot davom etamiz', language: 'uz',
+    styleProfile: { messagesCount: 12, playfulCount: 0, questionCount: 0, emojiCount: 0, shortCount: 9 },
+  });
+  assert.match(concise, /Qisqa javob/);
+});
