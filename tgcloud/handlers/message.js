@@ -7,7 +7,8 @@ import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
-import { dailyGroupChallenge } from '../lib/groupChallenge.js';\nimport { dailyStartWord, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
+import { dailyGroupChallenge } from '../lib/groupChallenge.js';
+import { dailyStartWord, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
@@ -237,6 +238,7 @@ export default async function (message) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (game) {
       const lang = languageOf(sender.language_code?.slice(0, 2));
+      if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
       if (now - game.updatedAt > 600) {
         return reply(chat.id, t(lang, 'wordChainExpired'), message.message_id);
@@ -301,7 +303,7 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
-    await db.update(groupWordChains).set({ updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
+    await db.update(groupWordChains).set({ currentWord: '', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
     return reply(chat.id, t(lang, 'wordChainStopped'), message.message_id);
   }
 
