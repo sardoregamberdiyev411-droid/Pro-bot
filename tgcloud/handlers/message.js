@@ -1,11 +1,12 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupRateLimits } from '../schema.js';
+import { users, chats, groupRateLimits, groupSettings } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { inspectSpam } from '../lib/spamGuard.js';
+import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
 function commandOf(text = '') {
   const first = text.trim().split(/\s+/, 1)[0] || '';
@@ -18,6 +19,22 @@ async function reply(chatId, text, replyToMessageId) {
     text,
     ...(replyToMessageId ? { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true } : {}),
   });
+}
+
+
+async function requesterIsChatAdmin(chatId, userId) {
+  try {
+    const member = await api.getChatMember({ chat_id: chatId, user_id: userId });
+    return isGroupAdministrator(member);
+  } catch {
+    // Fail closed if Telegram cannot verify the member's status.
+    return false;
+  }
+}
+
+async function moderationEnabled(chatId) {
+  const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
+  return isModerationEnabled(settings);
 }
 
 async function welcomeNewMembers(message) {
@@ -86,6 +103,21 @@ export default async function (message) {
 
   if (Array.isArray(message.new_chat_members) && message.new_chat_members.length) {
     await welcomeNewMembers(message);
+  }
+
+  if (!isPrivate && ['/modstatus', '/modon', '/modoff'].includes(command)) {
+    const lang = languageOf(sender.language_code?.slice(0, 2));
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) {
+      return reply(chat.id, t(lang, 'modAdminOnly'), message.message_id);
+    }
+    if (command === '/modstatus') {
+      const enabled = await moderationEnabled(chat.id);
+      return reply(chat.id, t(lang, enabled ? 'modEnabled' : 'modDisabled'), message.message_id);
+    }
+    const enabled = command === '/modon';
+    await db.insert(groupSettings).values({ chatId: chat.id, moderationEnabled: enabled ? 1 : 0, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: groupSettings.chatId, set: { moderationEnabled: enabled ? 1 : 0, updatedAt: new Date() } }).run();
+    return reply(chat.id, t(lang, enabled ? 'modTurnedOn' : 'modTurnedOff'), message.message_id);
   }
 
   if (!isPrivate && text) {
