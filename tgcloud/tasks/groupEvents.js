@@ -1,12 +1,13 @@
 import { api, db } from 'sdk';
 import { eq, or } from 'sdk/db';
-import { chats, groupSettings } from '../schema.js';
+import { chats, groupSettings, groupGames } from '../schema.js';
 import { dailyDebate } from '../lib/debate.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyJoke } from '../lib/jokes.js';
 import { dailyRiddle } from '../lib/riddle.js';
 import { quizQuestion } from '../lib/quiz.js';
+import { startGroupGame, renderGroupGame } from '../lib/groupGameEngine.js';
 
 const EVENT_INTERVAL_SECONDS = 4 * 60 * 60;
 const ACTIVE_GROUP_DAYS = 30;
@@ -52,7 +53,7 @@ export default async function () {
 
     const language = ['uz', 'ru', 'en'].includes(settings.language) ? settings.language : 'uz';
     const seed = Math.floor(now / 86400) + Math.abs(Number(group.chatId) % 997);
-    const eventType = Math.abs(Math.floor(now / EVENT_INTERVAL_SECONDS) + Number(group.chatId)) % 6;
+    const eventType = Math.abs(Math.floor(now / EVENT_INTERVAL_SECONDS) + Number(group.chatId)) % 8;
 
     try {
       if (eventType === 0) {
@@ -87,7 +88,7 @@ export default async function () {
         await api.sendMessage({ chat_id: group.chatId, text: `🧩 ${riddle.question}` });
       } else if (eventType === 4) {
         await api.sendMessage({ chat_id: group.chatId, text: `😄 ${dailyJoke(language, seed)}` });
-      } else {
+      } else if (eventType === 5) {
         const quiz = quizQuestion(language, seed);
         await api.sendPoll({
           chat_id: group.chatId,
@@ -98,6 +99,24 @@ export default async function () {
           explanation: quiz.explanation,
           is_anonymous: true,
           open_period: 300,
+        });
+      } else {
+        const kinds = ['detective', 'roles', 'survival', 'teams'];
+        const kind = kinds[eventType === 6 ? 0 : seed % kinds.length];
+        const state = startGroupGame(language, kind);
+        const view = renderGroupGame(language, state);
+        await db.insert(groupGames).values({
+          chatId: group.chatId,
+          state: JSON.stringify(state),
+          updatedAt: now,
+        }).onConflictDoUpdate({
+          target: groupGames.chatId,
+          set: { state: JSON.stringify(state), updatedAt: now },
+        }).run();
+        await api.sendMessage({
+          chat_id: group.chatId,
+          text: view.text,
+          reply_markup: { inline_keyboard: view.keyboard },
         });
       }
 
