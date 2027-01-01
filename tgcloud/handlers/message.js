@@ -497,6 +497,7 @@ export default async function (message) {
 
   if (command === '/zanjir') {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const startWord = dailyStartWord(lang, Math.floor(Date.now() / 86400000));
     const now = Math.floor(Date.now() / 1000);
     await db.insert(groupWordChains).values({
@@ -515,6 +516,7 @@ export default async function (message) {
 
   if (command === '/zanjirstop') {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
     await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
