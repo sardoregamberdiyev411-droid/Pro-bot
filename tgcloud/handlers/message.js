@@ -6,6 +6,7 @@ import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
+import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -187,6 +188,18 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/savol') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const prompt = dailyGroupPrompt(lang, Math.floor(Date.now() / 86400000));
+    return api.sendPoll({
+      chat_id: chat.id,
+      question: prompt.question,
+      options: prompt.options,
+      is_anonymous: false,
+      allows_multiple_answers: false,
+    });
   }
 
   if (command === '/quiz') {
