@@ -15,6 +15,8 @@ export const chats = table('chats', {
   type: text('type').notNull(),
   title: text('title'),
   messagesCount: integer('messages_count').notNull().default(0),
+  dailyMessagesCount: integer('daily_messages_count').notNull().default(0),
+  activityDay: text('activity_day'),
   createdAt: integer('created_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 }, (t) => ({ lastSeenIdx: index('idx_chats_last_seen').on(t.lastSeenAt) }));
