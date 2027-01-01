@@ -201,7 +201,7 @@ export default async function (query) {
       const updated = await settingsFor(chatId);
       await api.editMessageText({
         chat_id: chatId, message_id: query.message.message_id,
-        text: t(language, 'settingsTitle'),
+        text: ['events', 'autoEvents'].includes(settingMatch[1]) ? t(language, 'toggleEvents') : t(language, 'settingsTitle'),
         reply_markup: ['events', 'autoEvents'].includes(settingMatch[1])
           ? automationKeyboard(language, updated)
           : settingsKeyboard(language, updated),
@@ -233,6 +233,10 @@ export default async function (query) {
         state.messageId = query.message.message_id;
         state.startedBy = query.from.id;
       } else {
+        if (storyResolve && !await callbackRequesterIsAdmin(chatId, query.from.id)) {
+          await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupAdminOnly'), show_alert: true });
+          return;
+        }
         const saved = await db.select().from(groupGames).where(eq(groupGames.chatId, chatId)).get();
         state = saved ? JSON.parse(saved.state) : null;
         if (!state || state.kind !== kind || (state.messageId && state.messageId !== query.message.message_id)) {
