@@ -52,3 +52,8 @@ export function addWordToHistory(history, word) {
   if (!normalized) return Array.isArray(safeHistory) ? safeHistory.slice(-100) : [];
   return [...safeHistory, normalized].slice(-100);
 }
+
+export function isExpectedWordChainReply(game, replyToMessageId) {
+  const expectedId = Number(game?.promptMessageId || 0);
+  return expectedId > 0 && Number(replyToMessageId || 0) === expectedId;
+}
