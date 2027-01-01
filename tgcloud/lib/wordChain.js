@@ -5,14 +5,16 @@ const START_WORDS = {
 };
 
 export function normalizeWord(value = '') {
-  const words = String(value).trim().toLocaleLowerCase().match(/[\p{L}]+/gu) || [];
-  return words.length === 1 && words[0] === String(value).trim().toLocaleLowerCase()
-    ? words[0]
-    : null;
+  const raw = String(value).trim().toLocaleLowerCase();
+  // Accept common Uzbek apostrophe variants and normalize them consistently.
+  const word = raw.replace(/[’‘ʻʼ＇`]/gu, "'");
+  return /^[\p{L}]+(?:'[\p{L}]+)*$/u.test(word) ? word : null;
 }
 
 export function requiredFirstLetter(word = '') {
-  const letters = Array.from(String(word).toLocaleLowerCase().match(/[\p{L}]+/gu)?.[0] || '');
+  const normalized = normalizeWord(word);
+  if (!normalized) return null;
+  const letters = Array.from(normalized.replace(/'/gu, ''));
   if (!letters.length) return null;
   const last = letters[letters.length - 1];
   if ((last === 'ь' || last === 'ъ') && letters.length > 1) return letters[letters.length - 2];
