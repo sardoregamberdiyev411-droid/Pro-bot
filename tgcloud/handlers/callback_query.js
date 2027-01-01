@@ -308,12 +308,14 @@ export default async function (query) {
         const now = Math.floor(Date.now() / 1000);
         await db.insert(groupWordChains).values({
           chatId, currentWord: word, usedWords: JSON.stringify([word]),
-          lastUserId: query.from.id, turnCount: 0, updatedAt: now,
+          lastUserId: query.from.id, promptMessageId: 0, turnCount: 0, updatedAt: now,
         }).onConflictDoUpdate({
           target: groupWordChains.chatId,
-          set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, turnCount: 0, updatedAt: now },
+          set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, promptMessageId: 0, turnCount: 0, updatedAt: now },
         }).run();
-        await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, requiredFirstLetter(word, language)) });
+        const sent = await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, requiredFirstLetter(word, language)) });
+        await db.update(groupWordChains).set({ promptMessageId: sent?.message_id || sent?.result?.message_id || 0 })
+          .where(eq(groupWordChains.chatId, chatId)).run();
       }
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
     } catch {
