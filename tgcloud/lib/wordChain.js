@@ -31,3 +31,14 @@ export function dailyStartWord(language = 'uz', seed = 0) {
   const index = Math.abs(Number(seed) || 0) % list.length;
   return list[index];
 }
+
+export function hasWordBeenUsed(history, word) {
+  if (!Array.isArray(history)) return false;
+  return history.includes(String(word).toLocaleLowerCase());
+}
+
+export function addWordToHistory(history, word) {
+  const safeHistory = Array.isArray(history) ? history : [];
+  const normalized = String(word).toLocaleLowerCase();
+  return [...safeHistory, normalized].slice(-100);
+}
