@@ -54,6 +54,7 @@ export default async function () {
     const state = startGroupGame(language, kind);
     if (!state) continue;
     state.startedBy = 'bot';
+    state.startedAt = now;
 
     try {
       const view = renderGroupGame(language, state);
