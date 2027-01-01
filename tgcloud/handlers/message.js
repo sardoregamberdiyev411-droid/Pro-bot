@@ -453,7 +453,7 @@ export default async function (message) {
       inline_keyboard: [
         [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
         [{ text: t(lang, 'menuStats'), callback_data: 'menu:stats' }, { text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }],
-        [{ text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
+        [{ text: t(lang, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
       ],
     });
   }
