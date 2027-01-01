@@ -18,7 +18,7 @@ export default async function (query) {
     try {
       const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
       if (!isGroupAdministrator(member)) {
-        await api.answerCallbackQuery({ callback_query_id: query.id, text: 'Faqat guruh administratorlari.' , show_alert: true });
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(languageOf(query.message?.chat?.language_code), 'eventsAdminOnly'), show_alert: true });
         return;
       }
       const enabled = eventMatch[1] === 'on' ? 1 : 0;
@@ -32,12 +32,12 @@ export default async function (query) {
         text: t(language, 'groupAdminPanel', settings?.language || 'uz',
           settings?.moderationEnabled === 0 ? 'OFF' : 'ON', enabled ? 'ON' : 'OFF'),
         reply_markup: { inline_keyboard: [[
-          { text: enabled ? '⏸ Tadbirlarni o‘chirish' : '▶️ Tadbirlarni yoqish', callback_data: enabled ? 'events:off' : 'events:on' },
+          { text: t(language, enabled ? 'eventsOffButton' : 'eventsOnButton'), callback_data: enabled ? 'events:off' : 'events:on' },
         ]] },
       });
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: enabled ? 'Tadbirlar yoqildi' : 'Tadbirlar o‘chirildi' });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, enabled ? 'eventsOnAlert' : 'eventsOffAlert') });
     } catch {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: 'Sozlamani yangilab bo‘lmadi.', show_alert: true });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t('uz', 'eventsUpdateError'), show_alert: true });
     }
     return;
   }
