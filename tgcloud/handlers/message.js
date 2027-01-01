@@ -468,7 +468,6 @@ export default async function (message) {
   }
 
   if (!text.startsWith('/')) return;
-  const lang = groupLanguage;
   if (command === '/games') {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     return reply(chat.id, t(lang, 'help'), message.message_id, {
