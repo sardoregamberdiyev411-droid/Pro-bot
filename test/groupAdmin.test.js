@@ -22,3 +22,16 @@ test('group administration controls are translated in every supported language',
     assert.doesNotMatch(t(language, 'groupAdminPanel', 'uz', 'ON', 'ON'), /\/events/);
   }
 });
+
+
+test('hidden group message feature is documented in all supported languages', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    assert.match(t(language, 'help'), /\\/sir/);
+    assert.ok(t(language, 'hiddenUsage'));
+    assert.ok(t(language, 'hiddenStartSender'));
+    assert.ok(t(language, 'hiddenStartRecipient'));
+    assert.ok(t(language, 'hiddenDeleteFailed'));
+    assert.match(t(language, 'hiddenReceived', 'Member', 'hello'), /hello/);
+    assert.match(t(language, 'hiddenSent', 'Member', 'hello'), /hello/);
+  }
+});
