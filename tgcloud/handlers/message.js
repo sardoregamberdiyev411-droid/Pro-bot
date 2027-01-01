@@ -7,6 +7,7 @@ import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
+import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -157,6 +158,21 @@ export default async function (message) {
     }
   }
 
+  if (!isPrivate && text && message.reply_to_message?.from?.is_bot === true
+    && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase()
+    && message.reply_to_message?.text?.startsWith('🧩 ')) {
+    const today = Math.floor(Date.now() / 86400000);
+    const matchedRiddle = ['uz', 'ru', 'en'].map((language) => dailyRiddle(language, today))
+      .find((item) => message.reply_to_message.text === `🧩 ${item.question}`);
+    if (matchedRiddle) {
+      const lang = languageOf(sender.language_code?.slice(0, 2));
+      if (isRiddleAnswer(text, matchedRiddle)) {
+        return reply(chat.id, t(lang, 'riddleCorrect', matchedRiddle.displayAnswer), message.message_id);
+      }
+      return reply(chat.id, t(lang, 'riddleTryAgain'), message.message_id);
+    }
+  }
+
   if (!isPrivate && text && BOT_USERNAME) {
     const response = addressedReply({
       text,
@@ -188,6 +204,12 @@ export default async function (message) {
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
     return reply(chat.id, t(requested, 'langSet') + requested);
+  }
+
+  if (command === '/topishmoq') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const riddle = dailyRiddle(lang, Math.floor(Date.now() / 86400000));
+    return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
   }
 
   if (command === '/savol') {
