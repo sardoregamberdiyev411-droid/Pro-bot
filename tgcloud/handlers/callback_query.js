@@ -56,11 +56,41 @@ async function showMenu(query, key, lang, chatId) {
     text = t(lang, 'help');
     markup = mainKeyboard(lang);
   } else if (key === 'settings') {
+    text = t(lang, 'groupMenuIntro');
+    markup = { inline_keyboard: [
+      [{ text: t(lang, 'toggleMod'), callback_data: 'menu:moderation' }],
+      [{ text: t(lang, 'warnUsage').slice(0, 40), callback_data: 'menu:warnings' }],
+      [{ text: t(lang, 'toggleEvents'), callback_data: 'menu:automation' }],
+      [{ text: t(lang, 'menuSettings'), callback_data: 'menu:controls' }],
+      [{ text: t(lang, 'menuBack'), callback_data: 'menu:home' }],
+    ] };
+  } else if (key === 'controls') {
     const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
-    const isAdmin = isGroupAdministrator(member);
-    const s = await settingsFor(chatId);
-    text = `${t(lang, 'rules')}\n\n${t(lang, 'settingsTitle')}`;
-    markup = isAdmin ? settingsKeyboard(lang, s) : backKeyboard(lang);
+    if (!isGroupAdministrator(member)) {
+      text = t(lang, 'settingsAdminOnly');
+    } else {
+      const s = await settingsFor(chatId);
+      text = t(lang, 'settingsTitle');
+      markup = settingsKeyboard(lang, s);
+    }
+  } else if (key === 'moderation') {
+    text = `${t(lang, 'toggleMod')}\\n\\n/modon — ${t(lang, 'modTurnedOn')}\\n/modoff — ${t(lang, 'modTurnedOff')}\\n/modstatus — ${t(lang, 'modEnabled')}`;
+    markup = { inline_keyboard: [
+      [{ text: t(lang, 'menuSettings'), callback_data: 'menu:controls' }],
+      [{ text: t(lang, 'menuBack'), callback_data: 'menu:settings' }],
+    ] };
+  } else if (key === 'warnings') {
+    text = `${t(lang, 'warnUsage')}\\n${t(lang, 'deleteUsage')}\\n${t(lang, 'muteUsage')}\\n\\n/warn · /warnings · /resetwarns · /del · /mute 10`;
+    markup = backKeyboard(lang, 'settings');
+  } else if (key === 'automation') {
+    const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
+    if (!isGroupAdministrator(member)) {
+      text = t(lang, 'settingsAdminOnly');
+    } else {
+      const s = await settingsFor(chatId);
+      text = t(lang, 'settingsTitle');
+      markup = settingsKeyboard(lang, s);
+    }
   } else if (key === 'games') {
     text = t(lang, 'gamesInfo');
     markup = { inline_keyboard: [
