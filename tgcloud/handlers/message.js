@@ -150,6 +150,11 @@ export default async function (message) {
 
   // One-to-one hidden group message relay. Message text is never persisted.
   if (!isPrivate && command === '/sir') {
+    try {
+      await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id });
+    } catch {
+      return reply(chat.id, t(userLanguage, 'hiddenDeleteFailed'), message.message_id);
+    }
     const parts = text.trim().split(/\s+/);
     const repliedUser = message.reply_to_message?.from;
     let target = repliedUser && !repliedUser.is_bot ? repliedUser : null;
@@ -173,11 +178,6 @@ export default async function (message) {
     }
     if (!member || recipientRecord?.privateStarted !== 1) {
       return reply(chat.id, t(userLanguage, 'hiddenStartRecipient'), message.message_id);
-    }
-    try {
-      await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id });
-    } catch {
-      return reply(chat.id, t(userLanguage, 'hiddenDeleteFailed'), message.message_id);
     }
     const senderName = (sender.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
     const recipientName = (target.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
