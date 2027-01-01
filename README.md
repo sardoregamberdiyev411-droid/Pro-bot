@@ -13,7 +13,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - Guruhga yangi qo‘shilgan a’zolarni Telegram tiliga mos kutib olish.
 - `/rules` orqali uch tilda guruh odob qoidalari.
 - Guruhlar va foydalanuvchilar faolligi bo‘yicha hisoblagichlar.
-- Egasi uchun shaxsiy admin statistikasi.
+- Egasi uchun shaxsiy admin statistikasi: umumiy foydalanuvchilar, guruhlar, guruh xabarlari, oxirgi 7 kunlik faollik, 30 kundan ortiq nofaol foydalanuvchilar va til taqsimoti.
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
 - Xabarlarning to‘liq matni standart holatda saqlanmaydi.
 
