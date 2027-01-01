@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupMembers, groupRateLimits, groupSettings, riddleScores, groupWordChains } from '../schema.js';
+import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnings, riddleScores, groupWordChains } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -80,7 +80,7 @@ export default async function (message) {
     tgId: sender.id,
     firstName: sender.first_name || '',
     username: sender.username || null,
-    language: languageOf(sender.language_code?.slice(0, 2)),
+    language: userLanguage,
     messagesCount: 1,
   }).onConflictDoUpdate({
     target: users.tgId,
@@ -91,6 +91,9 @@ export default async function (message) {
       lastSeenAt: new Date(),
     },
   }).run();
+
+  const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
+  const userLanguage = languageOf(user?.language || sender.language_code?.slice(0, 2));
 
   await db.insert(chats).values({
     chatId: chat.id,
@@ -116,6 +119,13 @@ export default async function (message) {
   }
 
   if (!isPrivate) {
+    let groupConfig = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
+    if (!groupConfig) {
+      await db.insert(groupSettings).values({
+        chatId: chat.id, moderationEnabled: 1, language: 'uz',
+        autoEventsEnabled: 1, lastEventAt: Math.floor(Date.now() / 1000), updatedAt: new Date(),
+      }).run();
+    }
     const memberKey = `${chat.id}:${sender.id}`;
     await db.insert(groupMembers).values({
       key: memberKey,
@@ -134,8 +144,98 @@ export default async function (message) {
     }).run();
   }
 
+  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) {
+      return reply(chat.id, t(userLanguage, 'groupAdminOnly'), message.message_id);
+    }
+    const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
+    if (command === '/groupadmin') {
+      return reply(chat.id, t(userLanguage, 'groupAdminPanel',
+        settings?.language || 'uz',
+        settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
+        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON'), message.message_id);
+    }
+    if (command === '/grouplang') {
+      const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
+      if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(userLanguage, 'badGroupLang'), message.message_id);
+      await db.update(groupSettings).set({ language: requested, updatedAt: new Date() }).where(eq(groupSettings.chatId, chat.id)).run();
+      return reply(chat.id, t(requested, 'groupLangSet') + requested);
+    }
+    if (command === '/events') {
+      const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
+      if (!['on', 'off'].includes(requested)) return reply(chat.id, t(userLanguage, 'badEvents'), message.message_id);
+      const enabled = requested === 'on' ? 1 : 0;
+      await db.update(groupSettings).set({ autoEventsEnabled: enabled, updatedAt: new Date() }).where(eq(groupSettings.chatId, chat.id)).run();
+      return reply(chat.id, t(userLanguage, enabled ? 'eventsEnabled' : 'eventsDisabled'), message.message_id);
+    }
+
+    const target = message.reply_to_message?.from;
+    if (!target || target.is_bot) {
+      const key = command === '/warn' ? 'warnUsage'
+        : command === '/del' ? 'deleteUsage'
+          : command === '/mute' ? 'muteUsage' : 'warnUsage';
+      return reply(chat.id, t(userLanguage, key), message.message_id);
+    }
+    if (await requesterIsChatAdmin(chat.id, target.id)) {
+      return reply(chat.id, t(userLanguage, 'targetAdmin'), message.message_id);
+    }
+    const targetName = (target.first_name || 'User').replace(/[\r\n]+/g, ' ').slice(0, 40);
+    const warningKey = `${chat.id}:${target.id}`;
+    const warning = await db.select().from(groupWarnings).where(eq(groupWarnings.key, warningKey)).get();
+
+    if (command === '/warn') {
+      const now = Math.floor(Date.now() / 1000);
+      if (warning) {
+        await db.update(groupWarnings).set({
+          firstName: targetName,
+          count: sql`${groupWarnings.count} + 1`,
+          updatedAt: now,
+        }).where(eq(groupWarnings.key, warningKey)).run();
+      } else {
+        await db.insert(groupWarnings).values({
+          key: warningKey, chatId: chat.id, userId: target.id,
+          firstName: targetName, count: 1, updatedAt: now,
+        }).run();
+      }
+      const updated = await db.select().from(groupWarnings).where(eq(groupWarnings.key, warningKey)).get();
+      return reply(chat.id, t(userLanguage, 'warnAdded', targetName, updated?.count || 1), message.message_id);
+    }
+    if (command === '/warnings') {
+      return reply(chat.id, t(userLanguage, 'warnings', targetName, warning?.count || 0), message.message_id);
+    }
+    if (command === '/resetwarns') {
+      if (warning) await db.update(groupWarnings).set({ count: 0, updatedAt: Math.floor(Date.now() / 1000) })
+        .where(eq(groupWarnings.key, warningKey)).run();
+      return reply(chat.id, t(userLanguage, 'warningsReset'), message.message_id);
+    }
+    if (command === '/del') {
+      try {
+        await api.deleteMessage({ chat_id: chat.id, message_id: message.reply_to_message.message_id });
+        return reply(chat.id, t(userLanguage, 'deleteDone'), message.message_id);
+      } catch {
+        return reply(chat.id, t(userLanguage, 'botRights'), message.message_id);
+      }
+    }
+    if (command === '/mute') {
+      const minutes = Number(text.trim().split(/\s+/)[1] || 10);
+      if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+        return reply(chat.id, t(userLanguage, 'muteUsage'), message.message_id);
+      }
+      try {
+        await api.restrictChatMember({
+          chat_id: chat.id, user_id: target.id,
+          permissions: { can_send_messages: false },
+          until_date: Math.floor(Date.now() / 1000) + minutes * 60,
+        });
+        return reply(chat.id, t(userLanguage, 'muted', targetName, minutes), message.message_id);
+      } catch {
+        return reply(chat.id, t(userLanguage, 'botRights'), message.message_id);
+      }
+    }
+  }
+
   if (!isPrivate && ['/modstatus', '/modon', '/modoff'].includes(command)) {
-    const lang = languageOf(sender.language_code?.slice(0, 2));
+    const lang = userLanguage;
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'modAdminOnly'), message.message_id);
     }
@@ -175,14 +275,14 @@ export default async function (message) {
       await db.update(groupRateLimits).set({ lastWarningAt: now })
         .where(eq(groupRateLimits.key, rateKey)).run();
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
-      await reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'rateWarning'));
+      await reply(chat.id, t(userLanguage, 'rateWarning'));
       return;
     }
 
     const spamCheck = inspectSpam(text);
     if (spamCheck.suspicious) {
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
-      return reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'spamWarning'));
+      return reply(chat.id, t(userLanguage, 'spamWarning'));
     }
   }
 
@@ -193,7 +293,7 @@ export default async function (message) {
     const matchedRiddle = ['uz', 'ru', 'en'].map((language) => dailyRiddle(language, today))
       .find((item) => message.reply_to_message.text === `🧩 ${item.question}`);
     if (matchedRiddle) {
-      const lang = languageOf(sender.language_code?.slice(0, 2));
+      const lang = userLanguage;
       if (isRiddleAnswer(text, matchedRiddle)) {
         const day = new Date(today * 86400000).toISOString().slice(0, 10);
         const scoreKey = `${chat.id}:${sender.id}`;
@@ -228,7 +328,7 @@ export default async function (message) {
   if (!isPrivate && text && BOT_USERNAME) {
     const response = addressedReply({
       text,
-      language: languageOf(sender.language_code?.slice(0, 2)),
+      language: userLanguage,
       botUsername: BOT_USERNAME,
       replyToBot: message.reply_to_message?.from?.is_bot === true
         && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase(),
@@ -241,7 +341,7 @@ export default async function (message) {
   if (!isPrivate && text && !text.startsWith('/')) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (game) {
-      const lang = languageOf(sender.language_code?.slice(0, 2));
+      const lang = userLanguage;
       if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
       if (now - game.updatedAt > 600) {
@@ -272,8 +372,7 @@ export default async function (message) {
   }
 
   if (!text.startsWith('/')) return;
-  const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
-  const lang = languageOf(user?.language);
+  const lang = userLanguage;
 
   if (command === '/start') return reply(chat.id, t(lang, 'start'), message.message_id, {
     inline_keyboard: [[
