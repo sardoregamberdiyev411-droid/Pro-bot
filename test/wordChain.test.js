@@ -27,6 +27,7 @@ test('next word validation normalizes apostrophe variants and checks the chain',
   assert.deepEqual(validateNextWord('kitob', 'Baliq'), { valid: true, word: 'baliq', required: 'b' });
   assert.deepEqual(validateNextWord('daraxt', 'Tog‘'), { valid: true, word: "tog'", required: 't' });
   assert.equal(validateNextWord('bahor', 'kitob').valid, false);
+  assert.deepEqual(validateNextWord('соль', 'лес', 'ru'), { valid: true, word: 'лес', required: 'л' });
 });
 
 test('daily start words are deterministic and history prevents repeats', () => {
