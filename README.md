@@ -10,6 +10,8 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 
 - O‘zbek, rus va ingliz tillari uchun asos.
 - Shaxsiy chatda foydalanuvchi profili va til sozlamasi.
+- Guruhga yangi qo‘shilgan a’zolarni Telegram tiliga mos kutib olish.
+- `/rules` orqali uch tilda guruh odob qoidalari.
 - Guruhlar va foydalanuvchilar faolligi bo‘yicha hisoblagichlar.
 - Egasi uchun shaxsiy admin statistikasi.
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
