@@ -58,3 +58,20 @@ test('accepts Telegram mention entities and safely handles missing entities', ()
   }), /Ha,/);
   assert.match(addressedReply({ ...base, text: '@pro_example_bot salom', mentionEntities: null }), /Ha,/);
 });
+
+test('recognizes conversational check-ins, agreement, disagreement and farewells', () => {
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot qalaysan?', language: 'uz' }), /guruhdagi vaziyatni kuzatyapman/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot qo‘shilaman', language: 'uz' }), /boshqa qarash/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot qo‘shilmayman', language: 'uz' }), /Dalil bilan/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot xayr', language: 'uz' }), /Ko‘rishguncha/);
+});
+
+test('supports conversational intents in Russian and English', () => {
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot как дела?', language: 'ru' }), /слежу за беседой/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot I disagree', language: 'en' }), /another perspective/);
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot see you', language: 'en' }), /See you/);
+});
+
+test('challenge replies stay neutral and do not target group members', () => {
+  assert.match(addressedReply({ ...base, text: '@pro_example_bot isbotla', language: 'uz' }), /baholash mezoni hammaga bir xil/);
+});
