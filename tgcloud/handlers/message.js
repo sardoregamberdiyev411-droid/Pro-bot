@@ -4,6 +4,7 @@ import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnin
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
+import { normalizeCommand } from '../lib/localizedCommands.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
@@ -164,36 +165,7 @@ export default async function (message) {
     ? languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || userLanguage)
     : userLanguage;
   const lang = groupLanguage;
-  const localizedCommands = {
-    uz: {
-      '/yordam': '/help', '/profil': '/profile', '/til': '/lang',
-      '/qoidalar': '/rules', '/oyinlar': '/games', '/hazillar': '/hazil',
-      '/topishmoq': '/topishmoq', '/faollar': '/faollar', '/reyting': '/reyting',
-      '/bahs': '/bahs', '/jamoa': '/jamoa', '/savol': '/savol',
-      '/zanjir': '/zanjir', '/zanjirni_tugat': '/zanjirstop',
-      '/yashirin': '/sir', '/guruhadmin': '/groupadmin',
-      '/moderatsiya': '/modstatus',
-    },
-    ru: {
-      '/pomosh': '/help', '/profil': '/profile', '/yazyk': '/lang',
-      '/pravila': '/rules', '/igry': '/games', '/shutka': '/hazil',
-      '/zagadka': '/topishmoq', '/aktivnye': '/faollar', '/reyting': '/reyting',
-      '/diskussiya': '/bahs', '/komanda': '/jamoa', '/opros': '/savol',
-      '/cepochka': '/zanjir', '/stopcepochki': '/zanjirstop',
-      '/sekret': '/sir', '/upravlenie': '/groupadmin',
-      '/moderatsiya': '/modstatus',
-    },
-    en: {
-      '/support': '/help', '/myprofile': '/profile', '/language': '/lang',
-      '/rules': '/rules', '/games': '/games', '/joke': '/hazil',
-      '/riddle': '/topishmoq', '/activity': '/faollar', '/ranking': '/reyting',
-      '/debate': '/bahs', '/team': '/jamoa', '/poll': '/savol',
-      '/wordchain': '/zanjir', '/stopchain': '/zanjirstop',
-      '/secret': '/sir', '/groupadmin': '/groupadmin',
-      '/moderation': '/modstatus',
-    },
-  };
-  command = localizedCommands[lang]?.[command] || command;
+  command = normalizeCommand(command, lang);
 
 
 
@@ -472,6 +444,17 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     return reply(chat.id, t(lang, 'help'), message.message_id, {
       inline_keyboard: [[{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }]],
+    });
+  }
+
+  if (command === '/groupmenu') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'groupMenuIntro'), message.message_id, {
+      inline_keyboard: [
+        [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
+        [{ text: t(lang, 'menuStats'), callback_data: 'menu:stats' }, { text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }],
+        [{ text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
+      ],
     });
   }
 
