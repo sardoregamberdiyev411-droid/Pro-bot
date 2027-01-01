@@ -8,6 +8,7 @@ import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
+import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -170,7 +171,7 @@ export default async function (message) {
         const day = new Date(today * 86400000).toISOString().slice(0, 10);
         const scoreKey = `${chat.id}:${sender.id}`;
         const previousScore = await db.select().from(riddleScores).where(eq(riddleScores.key, scoreKey)).get();
-        if (previousScore?.lastSolvedDay === day) {
+        if (!shouldAwardRiddlePoint(previousScore, day)) {
           return reply(chat.id, t(lang, 'riddleAlreadyScored'), message.message_id);
         }
         if (previousScore) {
