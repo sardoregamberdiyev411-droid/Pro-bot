@@ -8,6 +8,7 @@ import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
+import { dailyDebate } from '../lib/debate.js';
 import { addWordToHistory, dailyStartWord, hasWordBeenUsed, requiredFirstLetter, validateNextWord } from '../lib/wordChain.js';
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
@@ -343,6 +344,12 @@ export default async function (message) {
     if (!scores.length) return reply(chat.id, t(lang, 'riddleNoScores'), message.message_id);
     const lines = scores.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.points}`);
     return reply(chat.id, t(lang, 'riddleLeaderboard', lines.join('\n')), message.message_id);
+  }
+
+  if (command === '/bahs') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const debate = dailyDebate(lang, Math.floor(Date.now() / 86400000));
+    return reply(chat.id, t(lang, 'debatePrompt', debate.topic, debate.left, debate.right), message.message_id);
   }
 
   if (command === '/jamoa') {
