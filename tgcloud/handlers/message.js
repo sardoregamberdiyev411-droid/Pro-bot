@@ -24,7 +24,7 @@ function commandOf(text = '') {
 }
 
 async function reply(chatId, text, replyToMessageId, replyMarkup) {
-  await api.sendMessage({
+  return await api.sendMessage({
     chat_id: chatId,
     text,
     ...(replyToMessageId ? { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true } : {}),
@@ -398,27 +398,18 @@ export default async function (message) {
     if (response) return reply(chat.id, response, message.message_id);
   }
 
-  const repliedToChainMessage = message.reply_to_message?.from?.is_bot === true
-    && (message.reply_to_message?.text?.startsWith('🔗 So‘z zanjiri boshlandi!')
-      || (message.reply_to_message?.text?.startsWith('✅ ')
-        && (message.reply_to_message.text.includes('Keyingi harf:')
-          || message.reply_to_message.text.includes('Следующая буква:')
-          || message.reply_to_message.text.includes('Next letter:')))
-      || message.reply_to_message?.text?.startsWith('🔗 Игра в цепочку слов началась!')
-      || message.reply_to_message?.text?.startsWith('🔗 Word chain started!'));
+  const repliedToChainMessage = message.reply_to_message?.from?.is_bot === true;
   if (!isPrivate && text && !text.startsWith('/') && repliedToChainMessage) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
-    if (game) {
+    if (game && Number(game.promptMessageId || 0) === Number(message.reply_to_message.message_id)) {
       const lang = groupLanguage;
       if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
       if (now - game.updatedAt > 600) {
-        await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
+        await db.update(groupWordChains).set({ currentWord: '', usedWords: '[]', promptMessageId: 0, updatedAt: 0 }).where(eq(groupWordChains.chatId, chat.id)).run();
         return reply(chat.id, t(lang, 'wordChainExpired'), message.message_id);
       }
-      if (sender.id === game.lastUserId) {
-        return reply(chat.id, t(lang, 'wordChainOtherPlayer'), message.message_id);
-      }
+      if (sender.id === game.lastUserId) return reply(chat.id, t(lang, 'wordChainOtherPlayer'), message.message_id);
       const move = validateNextWord(game.currentWord, text, lang);
       if (!move.word) return reply(chat.id, t(lang, 'wordChainOneWord'), message.message_id);
       if (!move.valid) return reply(chat.id, t(lang, 'wordChainWrong', move.required), message.message_id);
@@ -427,15 +418,17 @@ export default async function (message) {
       if (hasWordBeenUsed(usedWords, move.word)) return reply(chat.id, t(lang, 'wordChainRepeated'), message.message_id);
       const nextLetter = requiredFirstLetter(move.word, lang);
       const turns = game.turnCount + 1;
+      const safeName = (sender.first_name || 'User').replace(/[\r\n]+/g, ' ').slice(0, 40);
+      const sent = await reply(chat.id, t(lang, 'wordChainMove', safeName, move.word, nextLetter, turns), message.message_id);
       await db.update(groupWordChains).set({
         currentWord: move.word,
         usedWords: JSON.stringify(addWordToHistory(usedWords, move.word)),
         lastUserId: sender.id,
+        promptMessageId: sent?.message_id || sent?.result?.message_id || 0,
         turnCount: turns,
         updatedAt: now,
       }).where(eq(groupWordChains.chatId, chat.id)).run();
-      const safeName = (sender.first_name || 'User').replace(/[\r\n]+/g, ' ').slice(0, 40);
-      return reply(chat.id, t(lang, 'wordChainMove', safeName, move.word, nextLetter, turns), message.message_id);
+      return;
     }
   }
 
