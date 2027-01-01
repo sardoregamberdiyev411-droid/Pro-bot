@@ -5,6 +5,7 @@ import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { normalizeCommand } from '../lib/localizedCommands.js';
+import { syncChatCommands } from '../lib/commandMenu.js';
 import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
@@ -211,7 +212,7 @@ export default async function (message) {
     return;
   }
 
-  if (!isPrivate && ['/groupadmin', '/grouplang', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
+  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     }
@@ -232,7 +233,17 @@ export default async function (message) {
       const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
       if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badGroupLang'), message.message_id);
       await db.update(groupSettings).set({ language: requested, updatedAt: new Date() }).where(eq(groupSettings.chatId, chat.id)).run();
+      try { await syncChatCommands(api, chat.id, requested); } catch { /* Keep language setting even if Telegram menu sync fails. */ }
       return reply(chat.id, t(requested, 'groupLangSet') + requested);
+    }
+    if (command === '/events') {
+      const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
+      if (!['on', 'off'].includes(requested)) return reply(chat.id, t(lang, 'badEvents'), message.message_id);
+      await db.update(groupSettings).set({
+        autoEventsEnabled: requested === 'on' ? 1 : 0,
+        updatedAt: new Date(),
+      }).where(eq(groupSettings.chatId, chat.id)).run();
+      return reply(chat.id, t(lang, requested === 'on' ? 'eventsEnabled' : 'eventsDisabled'), message.message_id);
     }
     const target = message.reply_to_message?.from;
     if (!target || target.is_bot) {
@@ -485,6 +496,7 @@ export default async function (message) {
     const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
     if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
     await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
+    try { await syncChatCommands(api, chat.id, requested); } catch { /* Telegram command-menu sync can be retried after language selection. */ }
     return reply(chat.id, t(requested, 'langSet') + requested);
   }
 
