@@ -425,7 +425,7 @@ export default async function (message) {
       let usedWords = [];
       try { usedWords = JSON.parse(game.usedWords || '[]'); } catch { usedWords = []; }
       if (hasWordBeenUsed(usedWords, move.word)) return reply(chat.id, t(lang, 'wordChainRepeated'), message.message_id);
-      const nextLetter = requiredFirstLetter(move.word);
+      const nextLetter = requiredFirstLetter(move.word, lang);
       const turns = game.turnCount + 1;
       await db.update(groupWordChains).set({
         currentWord: move.word,
@@ -507,7 +507,7 @@ export default async function (message) {
       target: groupWordChains.chatId,
       set: { currentWord: startWord, usedWords: JSON.stringify([startWord]), lastUserId: sender.id, turnCount: 0, updatedAt: now },
     }).run();
-    return reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord)), message.message_id);
+    return reply(chat.id, t(lang, 'wordChainStarted', startWord, requiredFirstLetter(startWord, lang)), message.message_id);
   }
 
   if (command === '/zanjirstop') {
