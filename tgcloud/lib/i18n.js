@@ -3,7 +3,7 @@ import { SUPPORTED_LANGUAGES } from './config.js';
 const MESSAGES = {
   uz: {
     start: 'Salom! Men guruhdagi faollikni kuzataman, tartibni saqlashga yordam beraman va suhbatga mos imkoniyatlarni bosqichma-bosqich o‘rganaman.',
-    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/hazil — kunlik guruh hazili\n/faollar — guruhdagi eng faol a’zolar\n/topishmoq — kunlik topishmoq o‘yini\n/reyting — guruh topishmoq reytingi\n/jamoa — kunlik jamoaviy mini-o‘yin\n/zanjir — so‘z zanjiri o‘yini\n/zanjirstop — o‘yinni to‘xtatish\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/admin — bot egasi statistikasi\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish',
+    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/hazil — kunlik guruh hazili\n/faollar — guruhdagi eng faol a’zolar\n/topishmoq — kunlik topishmoq o‘yini\n/reyting — guruh topishmoq reytingi\n/bahs — kunlik do‘stona bahs\n/jamoa — kunlik jamoaviy mini-o‘yin\n/zanjir — so‘z zanjiri o‘yini\n/zanjirstop — o‘yinni to‘xtatish\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/admin — bot egasi statistikasi\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish',
     wordChainStarted: (word, letter) => `🔗 So‘z zanjiri boshlandi! Birinchi so‘z: ${word}. Keyingi so‘z “${letter}” harfi bilan boshlansin. Har safar faqat bitta so‘z yozing; ketma-ket ikki yurish bir kishiga mumkin emas. O‘yin 10 daqiqalik tanaffusdan keyin tugaydi.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Keyingi harf: “${letter}”. Yurishlar: ${count}.`,
     wordChainWrong: (letter) => `Bu so‘z mos kelmadi. “${letter}” harfi bilan boshlanadigan bitta so‘z yozing.`,
@@ -13,6 +13,7 @@ const MESSAGES = {
     wordChainStopped: 'So‘z zanjiri o‘yini to‘xtatildi.',
     wordChainNoGame: 'Hozir faol so‘z zanjiri yo‘q.',
     wordChainRepeated: 'Bu so‘z zanjirda avval ishlatilgan. Boshqa so‘z toping.',
+    debatePrompt: (topic, left, right) => `⚖️ Kun bahsi: ${topic}\n1️⃣ ${left}\n2️⃣ ${right}\nFikringizni yozing va sababini tushuntiring. Hazil do‘stona, munozara hurmat bilan bo‘lsin.`,
     privateOnly: 'Bu bo‘lim faqat shaxsiy chatda ochiladi. Botga alohida yozing.',
     profile: (u) => `Shaxsiy profilingiz\nIsm: ${u.firstName || '—'}\nTil: ${u.language}\nXabarlar soni: ${u.messagesCount || 0}`,
     langSet: 'Til saqlandi: ',
@@ -38,7 +39,7 @@ const MESSAGES = {
   },
   ru: {
     start: 'Привет! Я отслеживаю активность группы, помогаю поддерживать порядок и постепенно учусь учитывать контекст общения.',
-    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/hazil — ежедневная шутка\n/faollar — самые активные участники\n/topishmoq — ежедневная загадка\n/reyting — рейтинг группы\n/jamoa — ежедневное командное мини-задание\n/zanjir — игра в цепочку слов\n/zanjirstop — остановить игру\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/admin — статистика владельца бота\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения',
+    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/hazil — ежедневная шутка\n/faollar — самые активные участники\n/topishmoq — ежедневная загадка\n/reyting — рейтинг группы\n/bahs — тема дня для дружеского обсуждения\n/jamoa — ежедневное командное мини-задание\n/zanjir — игра в цепочку слов\n/zanjirstop — остановить игру\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/admin — статистика владельца бота\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения',
     wordChainStarted: (word, letter) => `🔗 Игра в цепочку слов началась! Первое слово: ${word}. Следующее слово должно начинаться на «${letter}». Пишите только одно слово; два хода подряд одному участнику запрещены. Игра завершится после 10 минут бездействия.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Следующая буква: «${letter}». Ходов: ${count}.`,
     wordChainWrong: (letter) => `Не подходит. Напишите одно слово на букву «${letter}».`,
@@ -48,6 +49,7 @@ const MESSAGES = {
     wordChainStopped: 'Игра в цепочку слов остановлена.',
     wordChainNoGame: 'Сейчас нет активной игры в слова.',
     wordChainRepeated: 'Это слово уже использовалось. Выберите другое.',
+    debatePrompt: (topic, left, right) => `⚖️ Тема дня: ${topic}\n1️⃣ ${left}\n2️⃣ ${right}\nНапишите своё мнение и объясните почему. Шутим дружелюбно, спорим уважительно.`,
     privateOnly: 'Этот раздел доступен только в личном чате. Напишите боту отдельно.',
     profile: (u) => `Ваш профиль\nИмя: ${u.firstName || '—'}\nЯзык: ${u.language}\nСообщений: ${u.messagesCount || 0}`,
     langSet: 'Язык сохранён: ',
@@ -73,7 +75,7 @@ const MESSAGES = {
   },
   en: {
     start: 'Hello! I track group activity, help with moderation, and gradually learn the context of conversations.',
-    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/hazil — daily group joke\n/faollar — most active group members\n/topishmoq — daily riddle game\n/reyting — group riddle leaderboard\n/jamoa — daily group mini-challenge\n/zanjir — group word-chain game\n/zanjirstop — stop the game\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/admin — bot owner statistics\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings',
+    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/hazil — daily group joke\n/faollar — most active group members\n/topishmoq — daily riddle game\n/reyting — group riddle leaderboard\n/bahs — daily friendly debate topic\n/jamoa — daily group mini-challenge\n/zanjir — group word-chain game\n/zanjirstop — stop the game\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/admin — bot owner statistics\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings',
     wordChainStarted: (word, letter) => `🔗 Word chain started! First word: ${word}. The next word must begin with “${letter}”. Send one word only; the same player cannot take two turns in a row. The game expires after 10 minutes of inactivity.`,
     wordChainMove: (name, word, letter, count) => `✅ ${name}: ${word}. Next letter: “${letter}”. Turns: ${count}.`,
     wordChainWrong: (letter) => `That word does not fit. Send one word beginning with “${letter}”.`,
@@ -83,6 +85,7 @@ const MESSAGES = {
     wordChainStopped: 'The word-chain game has stopped.',
     wordChainNoGame: 'There is no active word-chain game.',
     wordChainRepeated: 'That word has already been used. Choose another one.',
+    debatePrompt: (topic, left, right) => `⚖️ Debate of the day: ${topic}\n1️⃣ ${left}\n2️⃣ ${right}\nShare your view and explain why. Keep jokes friendly and discussion respectful.`,
     privateOnly: 'This section is available only in a private chat. Message the bot directly.',
     profile: (u) => `Your profile\nName: ${u.firstName || '—'}\nLanguage: ${u.language}\nMessages: ${u.messagesCount || 0}`,
     langSet: 'Language saved: ',
