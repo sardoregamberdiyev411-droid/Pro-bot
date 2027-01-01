@@ -155,9 +155,10 @@ export default async function (message) {
         settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
         settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON',
         settings?.autoMuteEnabled === 1 ? 'ON' : 'OFF'), message.message_id, {
-        inline_keyboard: [[
-          { text: settings?.autoEventsEnabled === 0 ? '▶️ Tadbirlarni yoqish' : '⏸ Tadbirlarni o‘chirish', callback_data: settings?.autoEventsEnabled === 0 ? 'events:on' : 'events:off' },
-        ]],
+        inline_keyboard: [
+          [{ text: t(settings?.language || 'uz', settings?.autoEventsEnabled === 0 ? 'eventsOnButton' : 'eventsOffButton'), callback_data: settings?.autoEventsEnabled === 0 ? 'events:on' : 'events:off' }],
+          [{ text: t(settings?.language || 'uz', settings?.autoMuteEnabled === 1 ? 'autoMuteOffButton' : 'autoMuteOnButton'), callback_data: settings?.autoMuteEnabled === 1 ? 'automute:off' : 'automute:on' }],
+        ],
       });
     }
     if (command === '/grouplang') {
