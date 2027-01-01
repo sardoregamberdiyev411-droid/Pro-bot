@@ -1,0 +1,33 @@
+const START_WORDS = {
+  uz: ['kitob', 'daraxt', 'shamol', 'bahor', 'telefon'],
+  ru: ['арбуз', 'город', 'река', 'машина', 'солнце'],
+  en: ['planet', 'river', 'garden', 'window', 'music'],
+};
+
+export function normalizeWord(value = '') {
+  const words = String(value).trim().toLocaleLowerCase().match(/[\p{L}]+/gu) || [];
+  return words.length === 1 && words[0] === String(value).trim().toLocaleLowerCase()
+    ? words[0]
+    : null;
+}
+
+export function requiredFirstLetter(word = '') {
+  const letters = Array.from(String(word).toLocaleLowerCase().match(/[\p{L}]+/gu)?.[0] || '');
+  if (!letters.length) return null;
+  const last = letters[letters.length - 1];
+  if ((last === 'ь' || last === 'ъ') && letters.length > 1) return letters[letters.length - 2];
+  return last;
+}
+
+export function validateNextWord(previousWord, candidate) {
+  const word = normalizeWord(candidate);
+  const required = requiredFirstLetter(previousWord);
+  if (!word || !required) return { valid: false, word: null, required };
+  return { valid: word.startsWith(required), word, required };
+}
+
+export function dailyStartWord(language = 'uz', seed = 0) {
+  const list = START_WORDS[language] || START_WORDS.uz;
+  const index = Math.abs(Number(seed) || 0) % list.length;
+  return list[index];
+}
