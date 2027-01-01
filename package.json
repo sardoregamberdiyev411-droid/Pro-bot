@@ -7,7 +7,7 @@
     "status": "tgcloud status",
     "push": "tgcloud push",
     "migrate": "tgcloud migrate",
-    "check": "node --check tgcloud/handlers/message.js && node --check tgcloud/schema.js && node --check tgcloud/lib/i18n.js && node --check tgcloud/lib/config.js && node --check tgcloud/lib/groupPulse.js && node --check tgcloud/lib/groupConversation.js && node --check tgcloud/lib/spamGuard.js && node --check tgcloud/lib/moderation.js && node --check tgcloud/lib/quiz.js && node --check tgcloud/lib/groupPrompt.js && node --check tgcloud/lib/riddle.js && node --check tgcloud/lib/riddleScore.js && node --check tgcloud/lib/jokes.js && node --check tgcloud/lib/groupActivity.js && node --check tgcloud/lib/groupChallenge.js && node --check tgcloud/lib/wordChain.js && node --check tgcloud/lib/debate.js",
+    "check": "node --check tgcloud/handlers/message.js && node --check tgcloud/handlers/callback_query.js && node --check tgcloud/schema.js && node --check tgcloud/lib/i18n.js && node --check tgcloud/lib/config.js && node --check tgcloud/lib/groupPulse.js && node --check tgcloud/lib/groupConversation.js && node --check tgcloud/lib/spamGuard.js && node --check tgcloud/lib/moderation.js && node --check tgcloud/lib/quiz.js && node --check tgcloud/lib/groupPrompt.js && node --check tgcloud/lib/riddle.js && node --check tgcloud/lib/riddleScore.js && node --check tgcloud/lib/jokes.js && node --check tgcloud/lib/groupActivity.js && node --check tgcloud/lib/groupChallenge.js && node --check tgcloud/lib/wordChain.js && node --check tgcloud/lib/debate.js",
     "test": "node --test"
   },
   "devDependencies": {
