@@ -122,9 +122,9 @@ export default async function (message) {
     if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) {
       return reply(chat.id, t(lang, 'adminOnly'));
     }
-    const now = Date.now();
-    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
-    const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const sevenDaysAgo = nowSeconds - 7 * 24 * 60 * 60;
+    const thirtyDaysAgo = nowSeconds - 30 * 24 * 60 * 60;
     const groupFilter = or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'));
     const stats = {
       users: await db.$count(users),
