@@ -84,9 +84,9 @@ const TEXT = {
 };
 
 const LABELS = {
-  uz: { vote: 'Ovoz bering:', finish: '🗳 Ovoz berishni yakunlash', waiting: 'Kamida 2 xil ishtirokchi ovoz berishi kerak.', tally: 'Ovozlar', next: 'Keyingi bosqich', result: '🏁 O‘yin yakunlandi!', tie: 'Teng ovoz — jamoa murosali yo‘lni tanladi.', noVotes: 'Ovozlar teng yoki yetarli emas; guruh qarori saqlandi.', replay: '🔁 Yangi o‘yin', back: '⬅️ O‘yinlar', stages: 'Bosqich' },
-  ru: { vote: 'Ваш выбор:', finish: '🗳 Завершить голосование', waiting: 'Нужно не менее двух разных участников.', tally: 'Голоса', next: 'Следующий этап', result: '🏁 Игра завершена!', tie: 'Ничья — команда выбрала компромисс.', noVotes: 'Голосов недостаточно; решение группы сохранено.', replay: '🔁 Новая игра', back: '⬅️ Игры', stages: 'Этап' },
-  en: { vote: 'Choose your move:', finish: '🗳 Close the vote', waiting: 'At least two different players must vote.', tally: 'Votes', next: 'Next stage', result: '🏁 Game complete!', tie: 'Tie — the team chose a compromise.', noVotes: 'Not enough votes; the group decision was saved.', replay: '🔁 Play again', back: '⬅️ Games', stages: 'Stage' },
+  uz: { vote: 'Ovoz bering:', finish: '🗳 Ovoz berishni yakunlash', waiting: 'Kamida 2 xil ishtirokchi ovoz berishi kerak.', tally: 'Ovozlar', next: 'Keyingi bosqich', result: '🏁 O‘yin yakunlandi!', tie: 'Teng ovoz — jamoa murosali yo‘lni tanladi.', noVotes: 'Ovozlar teng yoki yetarli emas; guruh qarori saqlandi.', replay: '🔁 Yangi o‘yin', back: '⬅️ O‘yinlar', stages: 'Bosqich', finalNote: 'Natija uch bosqichdagi umumiy tanlovlardan shakllandi.' },
+  ru: { vote: 'Ваш выбор:', finish: '🗳 Завершить голосование', waiting: 'Нужно не менее двух разных участников.', tally: 'Голоса', next: 'Следующий этап', result: '🏁 Игра завершена!', tie: 'Ничья — команда выбрала компромисс.', noVotes: 'Голосов недостаточно; решение группы сохранено.', replay: '🔁 Новая игра', back: '⬅️ Игры', stages: 'Этап', finalNote: 'Итог сформирован общим выбором в трёх раундах.' },
+  en: { vote: 'Choose your move:', finish: '🗳 Close the vote', waiting: 'At least two different players must vote.', tally: 'Votes', next: 'Next stage', result: '🏁 Game complete!', tie: 'Tie — the team chose a compromise.', noVotes: 'Not enough votes; the group decision was saved.', replay: '🔁 Play again', back: '⬅️ Games', stages: 'Stage', finalNote: 'The outcome reflects the group’s choices across all three stages.' },
 };
 
 export function gameDefinition(language, kind) {
@@ -119,6 +119,27 @@ export function resolveGroupGameStage(state) {
   return { ...state, stage: state.stage + 1, path, votes: {} };
 }
 
+function branchedScene(language, state, original) {
+  if (state.stage === 0) return original;
+  const lang = TEXT[language] ? language : 'uz';
+  const previous = state.path?.[state.stage - 1] ?? 1;
+  const branches = {
+    uz: [
+      ['Oldingi qaroringiz tekshiruv yo‘nalishini o‘zgartirdi: endi dastlabki taxminni qayta baholang.', 'Oldingi qaroringiz guruhni ehtiyotkor yo‘lga olib keldi: mavjud ma’lumotni chuqurroq tekshiring.', 'Oldingi qaroringiz tezkor yo‘lni tanladi: endi kutilmagan oqibatni hisobga oling.'],
+      ['Avvalgi tanlovingiz yangi imkoniyat ochdi. Yakuniy qarorni dalillar bilan mustahkamlang.', 'Avvalgi tanlovingiz muvozanatni saqladi. Endi kelishuvning zaif joyini ko‘rib chiqing.', 'Avvalgi tanlovingiz yangi tavakkal tug‘dirdi. Endi jamoa oqibatni qanday boshqarishini hal qiling.'],
+    ],
+    ru: [
+      ['Предыдущий выбор изменил ход проверки: пересмотрите первоначальную версию.', 'Предыдущий выбор привёл к осторожному пути: изучите имеющиеся данные глубже.', 'Предыдущий выбор ускорил события: учтите неожиданные последствия.'],
+      ['Ваш прошлый выбор открыл новую возможность. Подкрепите финальное решение фактами.', 'Прошлый выбор сохранил баланс. Проверьте слабые места договорённости.', 'Прошлый выбор добавил риск. Решите, как команда справится с последствиями.'],
+    ],
+    en: [
+      ['Your previous choice changed the investigation. Reconsider the initial assumption.', 'Your previous choice took a cautious route. Examine the available evidence more closely.', 'Your previous choice accelerated events. Account for an unexpected consequence.'],
+      ['Your earlier choice opened a new opportunity. Support the final decision with evidence.', 'Your earlier choice preserved balance. Examine the weak point in the agreement.', 'Your earlier choice introduced a new risk. Decide how the team will handle it.'],
+    ],
+  };
+  return `${original}\n\n↳ ${branches[lang][state.stage - 1][previous]}`;
+}
+
 export function renderGroupGame(language, state) {
   const lang = TEXT[language] ? language : 'uz';
   const labels = LABELS[lang];
@@ -128,7 +149,8 @@ export function renderGroupGame(language, state) {
     const summary = state.path.map((choice, index) => `${index + 1}️⃣ ${definition.stages[index].options[choice]}`).join('\n');
     return { text: `${definition.title}\n\n${labels.result}\n${summary}\n\n${labels.tie}`, keyboard: [[{ text: labels.replay, callback_data: `story:start:${state.kind}` }]] };
   }
-  const stage = definition.stages[state.stage];
+  const originalStage = definition.stages[state.stage];
+  const stage = { ...originalStage, scene: branchedScene(lang, state, originalStage.scene) };
   const voteCount = Object.keys(state.votes || {}).length;
   return {
     text: `${definition.title}\n\n${definition.intro}\n\n${labels.stages} ${state.stage + 1}/3\n${stage.scene}\n\n${labels.vote} ${voteCount}`,
