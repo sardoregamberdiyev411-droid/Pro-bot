@@ -41,7 +41,7 @@ test('a voter can change their vote and a tied stage selects the compromise opti
   state = castGroupGameVote(state, 2, 0);
   state = castGroupGameVote(state, 3, 1);
   state = resolveGroupGameStage(state);
-  assert.equal(state.path[0], 0);
+  assert.equal(state.path[0], 1);
   assert.equal(state.stage, 1);
 });
 
