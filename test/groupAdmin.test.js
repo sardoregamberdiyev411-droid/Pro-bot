@@ -46,6 +46,6 @@ test('interactive menu sections and controls are translated in every language', 
     ]) {
       assert.ok(t(language, key), key + ' missing for ' + language);
     }
-    assert.match(t(language, 'help'), /menu/i);
+    assert.match(t(language, 'help'), /📌/);
   }
 });
