@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats } from '../schema.js';
+import { users, chats, groupRateLimits } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -89,6 +89,34 @@ export default async function (message) {
   }
 
   if (!isPrivate && text) {
+    const now = Math.floor(Date.now() / 1000);
+    const rateKey = `${chat.id}:${sender.id}`;
+    const previous = await db.select().from(groupRateLimits).where(eq(groupRateLimits.key, rateKey)).get();
+    const sameWindow = previous && now - previous.windowStartedAt < 10;
+    const windowStartedAt = sameWindow ? previous.windowStartedAt : now;
+    const messageCount = sameWindow ? previous.messageCount + 1 : 1;
+    const shouldWarn = messageCount >= 8 && (!previous || now - previous.lastWarningAt >= 30);
+    if (previous) {
+      await db.update(groupRateLimits).set({
+        windowStartedAt,
+        messageCount,
+        lastWarningAt: shouldWarn ? now : previous.lastWarningAt,
+      }).where(eq(groupRateLimits.key, rateKey)).run();
+    } else {
+      await db.insert(groupRateLimits).values({
+        key: rateKey,
+        windowStartedAt,
+        messageCount,
+        lastWarningAt: 0,
+      }).run();
+    }
+    if (shouldWarn) {
+      await db.update(groupRateLimits).set({ lastWarningAt: now })
+        .where(eq(groupRateLimits.key, rateKey)).run();
+      await reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'rateWarning'), message.message_id);
+      return;
+    }
+
     const spamCheck = inspectSpam(text);
     if (spamCheck.suspicious) {
       return reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'spamWarning'), message.message_id);
