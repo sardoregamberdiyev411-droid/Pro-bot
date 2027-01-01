@@ -5,6 +5,7 @@ import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
+import { inspectSpam } from '../lib/spamGuard.js';
 
 function commandOf(text = '') {
   const first = text.trim().split(/\s+/, 1)[0] || '';
@@ -85,6 +86,13 @@ export default async function (message) {
 
   if (Array.isArray(message.new_chat_members) && message.new_chat_members.length) {
     await welcomeNewMembers(message);
+  }
+
+  if (!isPrivate && text) {
+    const spamCheck = inspectSpam(text);
+    if (spamCheck.suspicious) {
+      return reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'spamWarning'), message.message_id);
+    }
   }
 
   if (!isPrivate && text && BOT_USERNAME) {
