@@ -236,7 +236,7 @@ export default async function (query) {
           target: groupWordChains.chatId,
           set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, turnCount: 0, updatedAt: now },
         }).run();
-        await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, requiredFirstLetter(word)) });
+        await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, requiredFirstLetter(word, language)) });
       }
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
     } catch {
