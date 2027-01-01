@@ -32,10 +32,47 @@ export default async function (query) {
         text: t(language, 'groupAdminPanel', settings?.language || 'uz',
           settings?.moderationEnabled === 0 ? 'OFF' : 'ON', enabled ? 'ON' : 'OFF'),
         reply_markup: { inline_keyboard: [[
-          { text: t(language, enabled ? 'eventsOffButton' : 'eventsOnButton'), callback_data: enabled ? 'events:off' : 'events:on' },
-        ]] },
+          [{ text: t(language, enabled ? 'eventsOffButton' : 'eventsOnButton'), callback_data: enabled ? 'events:off' : 'events:on' }],
+          [{ text: t(language, settings?.autoMuteEnabled === 1 ? 'autoMuteOffButton' : 'autoMuteOnButton'), callback_data: settings?.autoMuteEnabled === 1 ? 'automute:off' : 'automute:on' }],
+        ] },
       });
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, enabled ? 'eventsOnAlert' : 'eventsOffAlert') });
+    } catch {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t('uz', 'eventsUpdateError'), show_alert: true });
+    }
+    return;
+  }
+
+  const autoMuteMatch = /^automute:(on|off)$/.exec(query.data || '');
+  if (autoMuteMatch) {
+    const chatId = query.message?.chat?.id;
+    const chatType = query.message?.chat?.type;
+    if (!chatId || !['group', 'supergroup'].includes(chatType) || !query.from?.id) {
+      await api.answerCallbackQuery({ callback_query_id: query.id });
+      return;
+    }
+    try {
+      const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
+      if (!isGroupAdministrator(member)) {
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t('uz', 'eventsAdminOnly'), show_alert: true });
+        return;
+      }
+      const enabled = autoMuteMatch[1] === 'on' ? 1 : 0;
+      await db.update(groupSettings).set({ autoMuteEnabled: enabled, updatedAt: new Date() })
+        .where(eq(groupSettings.chatId, chatId)).run();
+      const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get();
+      const language = languageOf(settings?.language || 'uz');
+      await api.editMessageText({
+        chat_id: chatId, message_id: query.message.message_id,
+        text: t(language, 'groupAdminPanel', settings?.language || 'uz',
+          settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
+          settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON', enabled ? 'ON' : 'OFF'),
+        reply_markup: { inline_keyboard: [
+          [{ text: t(language, settings?.autoEventsEnabled === 0 ? 'eventsOnButton' : 'eventsOffButton'), callback_data: settings?.autoEventsEnabled === 0 ? 'events:on' : 'events:off' }],
+          [{ text: t(language, enabled ? 'autoMuteOffButton' : 'autoMuteOnButton'), callback_data: enabled ? 'automute:off' : 'automute:on' }],
+        ] },
+      });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, enabled ? 'autoMuteOnAlert' : 'autoMuteOffAlert') });
     } catch {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t('uz', 'eventsUpdateError'), show_alert: true });
     }
