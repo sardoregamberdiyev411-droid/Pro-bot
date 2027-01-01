@@ -56,13 +56,10 @@ async function showMenu(query, key, lang, chatId) {
     markup = mainKeyboard(lang);
   } else if (key === 'settings') {
     const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
-    if (!isGroupAdministrator(member)) {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(lang, 'settingsAdminOnly'), show_alert: true });
-      return;
-    }
+    const isAdmin = isGroupAdministrator(member);
     const s = await settingsFor(chatId);
-    text = `${t(lang, 'settingsTitle')}\n\n${t(lang, 'settingsAdminOnly')}`;
-    markup = settingsKeyboard(lang, s);
+    text = `${t(lang, 'rules')}\n\n${t(lang, 'settingsTitle')}`;
+    markup = isAdmin ? settingsKeyboard(lang, s) : backKeyboard(lang);
   } else if (key === 'games') {
     text = t(lang, 'gamesInfo');
     markup = { inline_keyboard: [
