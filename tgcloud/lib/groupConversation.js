@@ -9,6 +9,7 @@ const replies = {
     bye: 'Ko‘rishguncha! Suhbat davom etsa, shu yerdaman.',
     bored: 'Unda guruhdagilar jimlik rekordini yangilamasin — kimda qiziq mavzu bor?',
     question: 'Savolni tashlang, birga aniqlashtiramiz.',
+    concise: 'Qisqa javob: tushundim. Davom etamiz.',
     playful: 'Hazilni tushundim. Davomini ham eshitamizmi yoki shu joyida afsona bo‘lib qolsinmi? 😄',
     serious: 'Tushundim. Bu masalaga hazilsiz yondashaman — aniqroq tafsilot bera olasizmi?',
     default: 'Menga murojaat qildingizmi? Gapni davom ettiring, tinglayapman.'
@@ -23,6 +24,7 @@ const replies = {
     bye: 'До встречи! Если разговор продолжится, я здесь.',
     bored: 'Тогда пусть группа прервёт режим тишины — у кого есть интересная тема?',
     question: 'Задавайте вопрос, попробуем разобраться.',
+    concise: 'Коротко: понял. Продолжим.',
     playful: 'Шутку понял. Продолжение будет или оставим это легендой? 😄',
     serious: 'Понял. Без шуток: расскажите немного подробнее, чтобы ответить точнее.',
     default: 'Вы ко мне обращаетесь? Продолжайте, я слушаю.'
@@ -37,6 +39,7 @@ const replies = {
     bye: 'See you! I’ll be here if the conversation continues.',
     bored: 'Someone break the silence — who has an interesting topic?',
     question: 'Send the question and we can work through it.',
+    concise: 'Short version: understood. Let’s continue.',
     playful: 'Joke received. Is there a sequel, or should this become group lore? 😄',
     serious: 'Understood. I’ll keep it serious — can you share a little more context?',
     default: 'Are you talking to me? Go on, I’m listening.'
@@ -72,7 +75,7 @@ export function classifyTone(text = '') {
   return 'neutral';
 }
 
-export function addressedReply({ text, language = 'uz', botUsername, replyToBot = false, mentionEntities = [], firstName = 'do‘st' }) {
+export function addressedReply({ text, language = 'uz', botUsername, replyToBot = false, mentionEntities = [], firstName = 'do‘st', styleProfile = null }) {
   if (!text || !botUsername) return null;
   if (!replyToBot && !hasBotMention(mentionEntities, text, botUsername)) return null;
 
@@ -93,5 +96,16 @@ export function addressedReply({ text, language = 'uz', botUsername, replyToBot 
   const tone = classifyTone(text);
   if (tone === 'serious') return pack.serious;
   if (tone === 'playful') return pack.playful;
+
+  // Adapt only to aggregate interaction patterns; message text is never retained.
+  const total = Number(styleProfile?.messagesCount || 0);
+  if (total >= 5) {
+    const playful = Number(styleProfile?.playfulCount || 0);
+    const questions = Number(styleProfile?.questionCount || 0);
+    const short = Number(styleProfile?.shortCount || 0);
+    if (playful >= 3 && playful > questions) return pack.playful;
+    if (questions >= 3 && questions > playful) return pack.question;
+    if (short / total >= 0.65) return pack.concise;
+  }
   return pack.default;
 }
