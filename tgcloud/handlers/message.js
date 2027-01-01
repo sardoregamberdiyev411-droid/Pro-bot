@@ -22,11 +22,12 @@ function commandOf(text = '') {
   return first.split('@')[0].toLowerCase();
 }
 
-async function reply(chatId, text, replyToMessageId) {
+async function reply(chatId, text, replyToMessageId, replyMarkup) {
   await api.sendMessage({
     chat_id: chatId,
     text,
     ...(replyToMessageId ? { reply_to_message_id: replyToMessageId, allow_sending_without_reply: true } : {}),
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
 }
 
@@ -272,7 +273,13 @@ export default async function (message) {
   const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
   const lang = languageOf(user?.language);
 
-  if (command === '/start') return reply(chat.id, t(lang, 'start'), message.message_id);
+  if (command === '/start') return reply(chat.id, t(lang, 'start'), message.message_id, {
+    inline_keyboard: [[
+      { text: '🇺🇿 O‘zbekcha', callback_data: 'lang:uz' },
+      { text: '🇷🇺 Русский', callback_data: 'lang:ru' },
+      { text: '🇬🇧 English', callback_data: 'lang:en' },
+    ]],
+  });
   if (command === '/help') return reply(chat.id, t(lang, 'help'), message.message_id);
 
   if (command === '/profile') {
