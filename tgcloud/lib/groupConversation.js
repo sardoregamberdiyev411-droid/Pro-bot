@@ -28,20 +28,26 @@ const replies = {
   }
 };
 
-function hasBotMention(entities, text, username) {
-  const target = '@' + username.toLowerCase();
-  const fromEntity = entities.some((entity) => {
+function hasBotMention(entities = [], text = '', username = '') {
+  const target = '@' + username.replace(/^@/, '').toLowerCase();
+  if (target === '@') return false;
+  const fromEntity = (Array.isArray(entities) ? entities : []).some((entity) => {
     if (entity.type !== 'mention') return false;
     return text.slice(entity.offset, entity.offset + entity.length).toLowerCase() === target;
   });
   if (fromEntity) return true;
 
   const lower = text.toLowerCase();
-  const index = lower.indexOf(target);
-  if (index < 0) return false;
-  const before = index === 0 ? '' : lower[index - 1];
-  const after = lower[index + target.length] || '';
-  return (!before || /\s/.test(before)) && (!after || /[\s.,!?;:]/.test(after));
+  let index = lower.indexOf(target);
+  while (index >= 0) {
+    const before = index === 0 ? '' : lower[index - 1];
+    const after = lower[index + target.length] || '';
+    const leftBoundary = !before || /[\s([{]/u.test(before);
+    const rightBoundary = !after || /[\s.,!?;:)}\]]/u.test(after);
+    if (leftBoundary && rightBoundary) return true;
+    index = lower.indexOf(target, index + 1);
+  }
+  return false;
 }
 
 export function classifyTone(text = '') {
