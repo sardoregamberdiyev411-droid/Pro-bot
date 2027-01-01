@@ -144,7 +144,7 @@ export default async function (message) {
     }).run();
   }
 
-  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
+  if (!isPrivate && ['/groupadmin', '/grouplang', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(userLanguage, 'groupAdminOnly'), message.message_id);
     }
@@ -153,7 +153,11 @@ export default async function (message) {
       return reply(chat.id, t(userLanguage, 'groupAdminPanel',
         settings?.language || 'uz',
         settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
-        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON'), message.message_id);
+        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON'), message.message_id, {
+        inline_keyboard: [[
+          { text: settings?.autoEventsEnabled === 0 ? '▶️ Tadbirlarni yoqish' : '⏸ Tadbirlarni o‘chirish', callback_data: settings?.autoEventsEnabled === 0 ? 'events:on' : 'events:off' },
+        ]],
+      });
     }
     if (command === '/grouplang') {
       const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
@@ -161,14 +165,6 @@ export default async function (message) {
       await db.update(groupSettings).set({ language: requested, updatedAt: new Date() }).where(eq(groupSettings.chatId, chat.id)).run();
       return reply(chat.id, t(requested, 'groupLangSet') + requested);
     }
-    if (command === '/events') {
-      const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
-      if (!['on', 'off'].includes(requested)) return reply(chat.id, t(userLanguage, 'badEvents'), message.message_id);
-      const enabled = requested === 'on' ? 1 : 0;
-      await db.update(groupSettings).set({ autoEventsEnabled: enabled, updatedAt: new Date() }).where(eq(groupSettings.chatId, chat.id)).run();
-      return reply(chat.id, t(userLanguage, enabled ? 'eventsEnabled' : 'eventsDisabled'), message.message_id);
-    }
-
     const target = message.reply_to_message?.from;
     if (!target || target.is_bot) {
       const key = command === '/warn' ? 'warnUsage'
@@ -338,7 +334,13 @@ export default async function (message) {
     if (response) return reply(chat.id, response, message.message_id);
   }
 
-  if (!isPrivate && text && !text.startsWith('/')) {
+  const repliedToChainMessage = message.reply_to_message?.from?.is_bot === true
+    && (message.reply_to_message?.text?.startsWith('🔗 So‘z zanjiri boshlandi!')
+      || message.reply_to_message?.text?.startsWith('✅ ')
+      || message.reply_to_message?.text?.startsWith('🔗 Игра в цепочку слов началась!')
+      || message.reply_to_message?.text?.startsWith('✅ ')
+      || message.reply_to_message?.text?.startsWith('🔗 Word chain started!'));
+  if (!isPrivate && text && !text.startsWith('/') && repliedToChainMessage) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (game) {
       const lang = userLanguage;
