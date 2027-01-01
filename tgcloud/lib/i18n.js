@@ -3,13 +3,19 @@ import { SUPPORTED_LANGUAGES } from './config.js';
 const MESSAGES = {
   uz: {
     start: 'Salom! Men guruhdagi faollikni kuzataman, tartibni saqlashga yordam beraman va suhbatga mos imkoniyatlarni bosqichma-bosqich o‘rganaman.',
-    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/admin — bot egasi statistikasi\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish',
+    help: 'Buyruqlar:\n/profile — shaxsiy profilingiz\n/lang uz|ru|en — tilni tanlash\n/topishmoq — kunlik topishmoq o‘yini\n/savol — kunlik guruh muhokama so‘rovi\n/quiz — kunlik guruh viktorinasi\n/pulse — guruh bugungi faolligi\n/rules — guruh odob qoidalari\n/admin — bot egasi statistikasi\n/modstatus — moderatsiya holati\n/modon — ogohlantirishlarni yoqish\n/modoff — ogohlantirishlarni o‘chirish',
     privateOnly: 'Bu bo‘lim faqat shaxsiy chatda ochiladi. Botga alohida yozing.',
     profile: (u) => `Shaxsiy profilingiz\nIsm: ${u.firstName || '—'}\nTil: ${u.language}\nXabarlar soni: ${u.messagesCount || 0}`,
     langSet: 'Til saqlandi: ',
     badLang: 'Til kodi uz, ru yoki en bo‘lishi kerak.',
     adminOnly: 'Bu buyruq faqat bot egasi uchun.',
     rules: 'Guruh qoidalari:\n• Bir-biringizga hurmat bilan munosabatda bo‘ling.\n• Spam va takroriy reklama yubormang.\n• Shaxsiy ma’lumotlarni ruxsatsiz tarqatmang.\n• Hazil kamsitish yoki ta’qibga aylanmasin.',
+    riddleCorrect: (answer) => `To‘g‘ri! Javob: ${answer}. 🎉`,
+    riddleTryAgain: 'Bu javob emas. Topishmoqqa javob berish uchun bot yuborgan savolga javob yozing.',
+    riddleCorrect: (answer) => `Верно! Ответ: ${answer}. 🎉`,
+    riddleTryAgain: 'Не угадали. Ответьте именно на сообщение бота с загадкой.',
+    riddleCorrect: (answer) => `Correct! Answer: ${answer}. 🎉`,
+    riddleTryAgain: 'Not quite. Reply directly to the bot’s riddle message with your answer.',
     modAdminOnly: 'Bu sozlamani faqat guruh administratori o‘zgartira oladi.',
     modEnabled: 'Moderatsiya ogohlantirishlari yoqilgan.',
     modDisabled: 'Moderatsiya ogohlantirishlari o‘chirilgan.',
@@ -22,7 +28,7 @@ const MESSAGES = {
   },
   ru: {
     start: 'Привет! Я отслеживаю активность группы, помогаю поддерживать порядок и постепенно учусь учитывать контекст общения.',
-    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/admin — статистика владельца бота\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения',
+    help: 'Команды:\n/profile — ваш личный профиль\n/lang uz|ru|en — выбрать язык\n/topishmoq — ежедневная загадка\n/savol — ежедневный опрос для группы\n/quiz — ежедневная викторина группы\n/pulse — активность группы сегодня\n/rules — правила общения\n/admin — статистика владельца бота\n/modstatus — статус модерации\n/modon — включить предупреждения\n/modoff — выключить предупреждения',
     privateOnly: 'Этот раздел доступен только в личном чате. Напишите боту отдельно.',
     profile: (u) => `Ваш профиль\nИмя: ${u.firstName || '—'}\nЯзык: ${u.language}\nСообщений: ${u.messagesCount || 0}`,
     langSet: 'Язык сохранён: ',
@@ -41,7 +47,7 @@ const MESSAGES = {
   },
   en: {
     start: 'Hello! I track group activity, help with moderation, and gradually learn the context of conversations.',
-    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/admin — bot owner statistics\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings',
+    help: 'Commands:\n/profile — your private profile\n/lang uz|ru|en — choose language\n/topishmoq — daily riddle game\n/savol — daily group poll\n/quiz — daily group quiz\n/pulse — group activity today\n/rules — group guidelines\n/admin — bot owner statistics\n/modstatus — moderation status\n/modon — enable warnings\n/modoff — disable warnings',
     privateOnly: 'This section is available only in a private chat. Message the bot directly.',
     profile: (u) => `Your profile\nName: ${u.firstName || '—'}\nLanguage: ${u.language}\nMessages: ${u.messagesCount || 0}`,
     langSet: 'Language saved: ',
