@@ -28,6 +28,7 @@ export const groupRateLimits = table('group_rate_limits', {
   windowStartedAt: integer('window_started_at').notNull(),
   messageCount: integer('message_count').notNull().default(0),
   lastWarningAt: integer('last_warning_at').notNull().default(0),
+  warningCount: integer('warning_count').notNull().default(0),
 });
 
 // Per-group moderation switches; absent rows keep safe default behavior enabled.
@@ -36,6 +37,7 @@ export const groupSettings = table('group_settings', {
   moderationEnabled: integer('moderation_enabled').notNull().default(1),
   language: text('language').notNull().default('uz'),
   autoEventsEnabled: integer('auto_events_enabled').notNull().default(1),
+  autoMuteEnabled: integer('auto_mute_enabled').notNull().default(0),
   lastEventAt: integer('last_event_at').notNull().default(0),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 });
