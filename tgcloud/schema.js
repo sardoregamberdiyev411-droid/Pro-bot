@@ -20,3 +20,12 @@ export const chats = table('chats', {
   createdAt: integer('created_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 }, (t) => ({ lastSeenIdx: index('idx_chats_last_seen').on(t.lastSeenAt) }));
+
+
+// Per-user, per-group counters only; no message text or content hashes are stored.
+export const groupRateLimits = table('group_rate_limits', {
+  key: text('key').primaryKey(),
+  windowStartedAt: integer('window_started_at').notNull(),
+  messageCount: integer('message_count').notNull().default(0),
+  lastWarningAt: integer('last_warning_at').notNull().default(0),
+});
