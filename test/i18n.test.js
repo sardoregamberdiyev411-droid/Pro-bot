@@ -8,8 +8,8 @@ test('unsupported language falls back to Uzbek', () => {
 
 test('help exposes group commands in all supported languages', () => {
   for (const lang of ['uz', 'ru', 'en']) {
-    assert.match(t(lang, 'help'), /pulse/);
-    assert.match(t(lang, 'help'), /rules/);
+    assert.match(t(lang, 'help'), /📌/);
+    assert.match(t(lang, 'helpCommands'), /rules/);
     assert.doesNotMatch(t(lang, 'help'), /\/admin/);
     assert.doesNotMatch(t(lang, 'help'), /\/events/);
   }
