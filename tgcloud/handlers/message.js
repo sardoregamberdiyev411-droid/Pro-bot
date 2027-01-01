@@ -1,7 +1,8 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
 import { users, chats } from '../schema.js';
-import { OWNER_USER_ID } from '../lib/config.js';
+import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
+import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { groupPulse } from '../lib/groupPulse.js';
 
@@ -84,6 +85,18 @@ export default async function (message) {
 
   if (Array.isArray(message.new_chat_members) && message.new_chat_members.length) {
     await welcomeNewMembers(message);
+  }
+
+  if (!isPrivate && text && BOT_USERNAME) {
+    const response = addressedReply({
+      text,
+      language: languageOf(sender.language_code?.slice(0, 2)),
+      botUsername: BOT_USERNAME,
+      replyToBot: message.reply_to_message?.from?.is_bot === true
+        && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase(),
+      mentionEntities: message.entities || [],
+    });
+    if (response) return reply(chat.id, response, message.message_id);
   }
 
   if (!text.startsWith('/')) return;
