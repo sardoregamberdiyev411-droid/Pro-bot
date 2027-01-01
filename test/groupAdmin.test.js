@@ -66,4 +66,16 @@ test('top-level commands open grouped sections in each selected language', () =>
   assert.equal(normalizeCommand('/oyinlar', 'uz'), '/games');
   assert.equal(normalizeCommand('/igry', 'ru'), '/games');
   assert.equal(normalizeCommand('/games', 'en'), '/games');
+  assert.equal(normalizeCommand('/guruh_tili', 'uz'), '/grouplang');
+  assert.equal(normalizeCommand('/ogohlantir', 'uz'), '/warn');
+  assert.equal(normalizeCommand('/ogohlantirishlar', 'uz'), '/warnings');
+  assert.equal(normalizeCommand('/ochir', 'uz'), '/del');
+  assert.equal(normalizeCommand('/chekla', 'uz'), '/mute');
+  assert.equal(normalizeCommand('/yazyk_gruppy', 'ru'), '/grouplang');
+  assert.equal(normalizeCommand('/pred', 'ru'), '/warn');
+  assert.equal(normalizeCommand('/udalit', 'ru'), '/del');
+  assert.equal(normalizeCommand('/mut', 'ru'), '/mute');
+  assert.equal(normalizeCommand('/grouplanguage', 'en'), '/grouplang');
+  assert.equal(normalizeCommand('/clearwarnings', 'en'), '/resetwarns');
+  assert.equal(normalizeCommand('/restrict', 'en'), '/mute');
 });
