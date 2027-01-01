@@ -92,6 +92,10 @@ export default async function (message) {
     },
   }).run();
 
+  if (isPrivate) {
+    await db.update(users).set({ privateStarted: 1 }).where(eq(users.tgId, sender.id)).run();
+  }
+
   const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
   const userLanguage = languageOf(user?.language || sender.language_code?.slice(0, 2));
 
@@ -142,6 +146,48 @@ export default async function (message) {
         lastSeenAt: new Date(),
       },
     }).run();
+  }
+
+  // One-to-one hidden group message relay. Message text is never persisted.
+  if (!isPrivate && command === '/sir') {
+    const parts = text.trim().split(/\\s+/);
+    const repliedUser = message.reply_to_message?.from;
+    let target = repliedUser && !repliedUser.is_bot ? repliedUser : null;
+    let body = '';
+    if (target) {
+      body = parts.slice(1).join(' ');
+    } else if (parts[1]?.startsWith('@')) {
+      const username = parts[1].slice(1).toLowerCase();
+      const recipient = await db.select().from(users).where(eq(users.username, username)).get();
+      if (recipient) target = { id: recipient.tgId, first_name: recipient.firstName || 'A’zo' };
+      body = parts.slice(2).join(' ');
+    }
+    if (!target || !body || body.length > 3000 || target.id === sender.id) {
+      return reply(chat.id, t(userLanguage, 'hiddenUsage'), message.message_id);
+    }
+    const senderRecord = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
+    const recipientRecord = await db.select().from(users).where(eq(users.tgId, target.id)).get();
+    const member = await db.select().from(groupMembers).where(eq(groupMembers.key, `${chat.id}:${target.id}`)).get();
+    if (senderRecord?.privateStarted !== 1) {
+      return reply(chat.id, t(userLanguage, 'hiddenStartSender'), message.message_id);
+    }
+    if (!member || recipientRecord?.privateStarted !== 1) {
+      return reply(chat.id, t(userLanguage, 'hiddenStartRecipient'), message.message_id);
+    }
+    try {
+      await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id });
+    } catch {
+      return reply(chat.id, t(userLanguage, 'hiddenDeleteFailed'), message.message_id);
+    }
+    const senderName = (sender.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+    const recipientName = (target.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+    try {
+      await api.sendMessage({ chat_id: target.id, text: t(languageOf(recipientRecord.language), 'hiddenReceived', senderName, body) });
+      await api.sendMessage({ chat_id: sender.id, text: t(userLanguage, 'hiddenSent', recipientName, body) });
+    } catch {
+      return reply(chat.id, t(userLanguage, 'hiddenDeliveryFailed'));
+    }
+    return;
   }
 
   if (!isPrivate && ['/groupadmin', '/grouplang', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
