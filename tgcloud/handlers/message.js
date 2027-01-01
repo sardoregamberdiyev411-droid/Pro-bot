@@ -160,6 +160,43 @@ export default async function (message) {
     }).run();
   }
 
+  const groupLanguage = !isPrivate
+    ? languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || userLanguage)
+    : userLanguage;
+  const lang = groupLanguage;
+  const localizedCommands = {
+    uz: {
+      '/yordam': '/help', '/profil': '/profile', '/til': '/lang',
+      '/qoidalar': '/rules', '/oyinlar': '/games', '/hazillar': '/hazil',
+      '/topishmoq': '/topishmoq', '/faollar': '/faollar', '/reyting': '/reyting',
+      '/bahs': '/bahs', '/jamoa': '/jamoa', '/savol': '/savol',
+      '/zanjir': '/zanjir', '/zanjirni_tugat': '/zanjirstop',
+      '/yashirin': '/sir', '/guruhadmin': '/groupadmin',
+      '/moderatsiya': '/modstatus',
+    },
+    ru: {
+      '/pomosh': '/help', '/profil': '/profile', '/yazyk': '/lang',
+      '/pravila': '/rules', '/igry': '/games', '/shutka': '/hazil',
+      '/zagadka': '/topishmoq', '/aktivnye': '/faollar', '/reyting': '/reyting',
+      '/diskussiya': '/bahs', '/komanda': '/jamoa', '/opros': '/savol',
+      '/cepochka': '/zanjir', '/stopcepochki': '/zanjirstop',
+      '/sekret': '/sir', '/upravlenie': '/groupadmin',
+      '/moderatsiya': '/modstatus',
+    },
+    en: {
+      '/support': '/help', '/myprofile': '/profile', '/language': '/lang',
+      '/rules': '/rules', '/games': '/games', '/joke': '/hazil',
+      '/riddle': '/topishmoq', '/activity': '/faollar', '/ranking': '/reyting',
+      '/debate': '/bahs', '/team': '/jamoa', '/poll': '/savol',
+      '/wordchain': '/zanjir', '/stopchain': '/zanjirstop',
+      '/secret': '/sir', '/groupadmin': '/groupadmin',
+      '/moderation': '/modstatus',
+    },
+  };
+  command = localizedCommands[lang]?.[command] || command;
+
+
+
   // One-to-one hidden group message relay. Message text is never persisted.
   if (!isPrivate && command === '/sir') {
     try {
@@ -431,47 +468,15 @@ export default async function (message) {
   }
 
   if (!text.startsWith('/')) return;
-  const groupLanguage = !isPrivate
-    ? languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || userLanguage)
-    : userLanguage;
   const lang = groupLanguage;
-  const localizedCommands = {
-    uz: {
-      '/yordam': '/help', '/profil': '/profile', '/til': '/lang',
-      '/qoidalar': '/rules', '/oyinlar': '/games', '/hazillar': '/hazil',
-      '/topishmoq': '/topishmoq', '/faollar': '/faollar', '/reyting': '/reyting',
-      '/bahs': '/bahs', '/jamoa': '/jamoa', '/savol': '/savol',
-      '/zanjir': '/zanjir', '/zanjirni_tugat': '/zanjirstop',
-      '/yashirin': '/sir', '/guruhadmin': '/groupadmin',
-      '/moderatsiya': '/modstatus',
-    },
-    ru: {
-      '/pomosh': '/help', '/profil': '/profile', '/yazyk': '/lang',
-      '/pravila': '/rules', '/igry': '/games', '/shutka': '/hazil',
-      '/zagadka': '/topishmoq', '/aktivnye': '/faollar', '/reyting': '/reyting',
-      '/diskussiya': '/bahs', '/komanda': '/jamoa', '/opros': '/savol',
-      '/cepochka': '/zanjir', '/stopcepochki': '/zanjirstop',
-      '/sekret': '/sir', '/upravlenie': '/groupadmin',
-      '/moderatsiya': '/modstatus',
-    },
-    en: {
-      '/support': '/help', '/myprofile': '/profile', '/language': '/lang',
-      '/rules': '/rules', '/games': '/games', '/joke': '/hazil',
-      '/riddle': '/topishmoq', '/activity': '/faollar', '/ranking': '/reyting',
-      '/debate': '/bahs', '/team': '/jamoa', '/poll': '/savol',
-      '/wordchain': '/zanjir', '/stopchain': '/zanjirstop',
-      '/secret': '/sir', '/groupadmin': '/groupadmin',
-      '/moderation': '/modstatus',
-    },
-  };
-  command = localizedCommands[lang]?.[command] || command;
-
   if (command === '/games') {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     return reply(chat.id, t(lang, 'help'), message.message_id, {
       inline_keyboard: [[{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }]],
     });
   }
+
+
 
   if (command === '/start') return reply(chat.id, t(lang, 'start'), message.message_id, {
     inline_keyboard: [[
