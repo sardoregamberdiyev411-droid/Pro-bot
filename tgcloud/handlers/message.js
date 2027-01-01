@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupRateLimits, groupSettings } from '../schema.js';
+import { users, chats, groupRateLimits, groupSettings, riddleScores } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -167,6 +167,30 @@ export default async function (message) {
     if (matchedRiddle) {
       const lang = languageOf(sender.language_code?.slice(0, 2));
       if (isRiddleAnswer(text, matchedRiddle)) {
+        const day = new Date(today * 86400000).toISOString().slice(0, 10);
+        const scoreKey = `${chat.id}:${sender.id}`;
+        const previousScore = await db.select().from(riddleScores).where(eq(riddleScores.key, scoreKey)).get();
+        if (previousScore?.lastSolvedDay === day) {
+          return reply(chat.id, t(lang, 'riddleAlreadyScored'), message.message_id);
+        }
+        if (previousScore) {
+          await db.update(riddleScores).set({
+            firstName: (sender.first_name || 'User').slice(0, 40),
+            points: previousScore.points + 1,
+            solvedCount: previousScore.solvedCount + 1,
+            lastSolvedDay: day,
+          }).where(eq(riddleScores.key, scoreKey)).run();
+        } else {
+          await db.insert(riddleScores).values({
+            key: scoreKey,
+            chatId: chat.id,
+            userId: sender.id,
+            firstName: (sender.first_name || 'User').slice(0, 40),
+            points: 1,
+            solvedCount: 1,
+            lastSolvedDay: day,
+          }).run();
+        }
         return reply(chat.id, t(lang, 'riddleCorrect', matchedRiddle.displayAnswer), message.message_id);
       }
       return reply(chat.id, t(lang, 'riddleTryAgain'), message.message_id);
@@ -210,6 +234,17 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     const riddle = dailyRiddle(lang, Math.floor(Date.now() / 86400000));
     return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
+  }
+
+  if (command === '/reyting') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    const scores = await db.select().from(riddleScores)
+      .where(eq(riddleScores.chatId, chat.id))
+      .orderBy(sql`${riddleScores.points} DESC, ${riddleScores.solvedCount} DESC`)
+      .limit(10).all();
+    if (!scores.length) return reply(chat.id, t(lang, 'riddleNoScores'), message.message_id);
+    const lines = scores.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.points}`);
+    return reply(chat.id, t(lang, 'riddleLeaderboard', lines.join('\n')), message.message_id);
   }
 
   if (command === '/savol') {
