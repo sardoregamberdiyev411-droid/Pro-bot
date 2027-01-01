@@ -306,7 +306,7 @@ export default async function (message) {
     const rateViolation = messageCount >= 8;
     const spamCheck = inspectSpam(text);
     const moderationSettings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
-    const hasLink = /https?:\\/\\/[^\\s]+|www\\.[^\\s]+/iu.test(text);
+    const hasLink = /https?:\/\/[^\s]+|www\.[^\s]+/iu.test(text);
     const mentionCount = [...text.matchAll(/@[a-z0-9_]{5,}/giu)].length;
     const violation = rateViolation || spamCheck.suspicious
       || (moderationSettings?.antiLinksEnabled === 1 && hasLink)
