@@ -232,6 +232,7 @@ export default async function (query) {
         state = startGroupGame(language, kind);
         state.messageId = query.message.message_id;
         state.startedBy = query.from.id;
+        state.startedAt = Math.floor(Date.now() / 1000);
       } else {
         if (storyResolve && !await callbackRequesterIsAdmin(chatId, query.from.id)) {
           await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupAdminOnly'), show_alert: true });
