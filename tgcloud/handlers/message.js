@@ -252,72 +252,56 @@ export default async function (message) {
     const sameWindow = previous && now - previous.windowStartedAt < 10;
     const windowStartedAt = sameWindow ? previous.windowStartedAt : now;
     const messageCount = sameWindow ? previous.messageCount + 1 : 1;
-    const shouldWarn = messageCount >= 8 && (!previous || now - previous.lastWarningAt >= 30);
+    const rateViolation = messageCount >= 8;
+    const spamCheck = inspectSpam(text);
+    const violation = rateViolation || spamCheck.suspicious;
+    const canWarnNow = !previous || now - previous.lastWarningAt >= 30;
+
     if (previous) {
-      await db.update(groupRateLimits).set({
-        windowStartedAt,
-        messageCount,
-        lastWarningAt: shouldWarn ? now : previous.lastWarningAt,
-      }).where(eq(groupRateLimits.key, rateKey)).run();
+      await db.update(groupRateLimits).set({ windowStartedAt, messageCount })
+        .where(eq(groupRateLimits.key, rateKey)).run();
     } else {
       await db.insert(groupRateLimits).values({
-        key: rateKey,
-        windowStartedAt,
-        messageCount,
-        lastWarningAt: 0,
+        key: rateKey, windowStartedAt, messageCount, lastWarningAt: 0, warningCount: 0,
       }).run();
     }
-    if (shouldWarn) {
-      await db.update(groupRateLimits).set({ lastWarningAt: now })
-        .where(eq(groupRateLimits.key, rateKey)).run();
-      try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
-      await reply(chat.id, t(userLanguage, 'rateWarning'));
-      return;
-    }
 
-    const spamCheck = inspectSpam(text);
-    if (spamCheck.suspicious) {
+    if (violation) {
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
-      return reply(chat.id, t(userLanguage, 'spamWarning'));
-    }
-  }
-
-  if (!isPrivate && text && BOT_USERNAME && message.reply_to_message?.from?.is_bot === true
-    && message.reply_to_message?.from?.username?.toLowerCase() === BOT_USERNAME.toLowerCase()
-    && message.reply_to_message?.text?.startsWith('🧩 ')) {
-    const today = Math.floor(Date.now() / 86400000);
-    const matchedRiddle = ['uz', 'ru', 'en'].map((language) => dailyRiddle(language, today))
-      .find((item) => message.reply_to_message.text === `🧩 ${item.question}`);
-    if (matchedRiddle) {
-      const lang = userLanguage;
-      if (isRiddleAnswer(text, matchedRiddle)) {
-        const day = new Date(today * 86400000).toISOString().slice(0, 10);
-        const scoreKey = `${chat.id}:${sender.id}`;
-        const previousScore = await db.select().from(riddleScores).where(eq(riddleScores.key, scoreKey)).get();
-        if (!shouldAwardRiddlePoint(previousScore, day)) {
-          return reply(chat.id, t(lang, 'riddleAlreadyScored'), message.message_id);
+      if (canWarnNow && !await requesterIsChatAdmin(chat.id, sender.id)) {
+        const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
+        if (settings?.autoMuteEnabled === 1) {
+          const recentWarnings = previous?.lastWarningAt && now - previous.lastWarningAt <= 86400
+            ? Number(previous.warningCount || 0) : 0;
+          const warningCount = recentWarnings + 1;
+          if (warningCount >= 3) {
+            try {
+              await api.restrictChatMember({
+                chat_id: chat.id, user_id: sender.id,
+                permissions: { can_send_messages: false },
+                until_date: now + 10 * 60,
+              });
+              await db.update(groupRateLimits).set({ warningCount: 0, lastWarningAt: now })
+                .where(eq(groupRateLimits.key, rateKey)).run();
+              await reply(chat.id, t(userLanguage, 'autoMuted', sender.first_name || 'A’zo', 10));
+              return;
+            } catch {
+              await db.update(groupRateLimits).set({ warningCount: 2, lastWarningAt: now })
+                .where(eq(groupRateLimits.key, rateKey)).run();
+              await reply(chat.id, t(userLanguage, 'autoMuteFailed'));
+              return;
+            }
+          }
+          await db.update(groupRateLimits).set({ warningCount, lastWarningAt: now })
+            .where(eq(groupRateLimits.key, rateKey)).run();
+          await reply(chat.id, t(userLanguage, 'autoSpamWarning', warningCount, 3));
+          return;
         }
-        if (previousScore) {
-          await db.update(riddleScores).set({
-            firstName: (sender.first_name || 'User').slice(0, 40),
-            points: previousScore.points + 1,
-            solvedCount: previousScore.solvedCount + 1,
-            lastSolvedDay: day,
-          }).where(eq(riddleScores.key, scoreKey)).run();
-        } else {
-          await db.insert(riddleScores).values({
-            key: scoreKey,
-            chatId: chat.id,
-            userId: sender.id,
-            firstName: (sender.first_name || 'User').slice(0, 40),
-            points: 1,
-            solvedCount: 1,
-            lastSolvedDay: day,
-          }).run();
-        }
-        return reply(chat.id, t(lang, 'riddleCorrect', matchedRiddle.displayAnswer), message.message_id);
+        await db.update(groupRateLimits).set({ lastWarningAt: now })
+          .where(eq(groupRateLimits.key, rateKey)).run();
+        await reply(chat.id, t(userLanguage, rateViolation ? 'rateWarning' : 'spamWarning'));
       }
-      return reply(chat.id, t(lang, 'riddleTryAgain'), message.message_id);
+      return;
     }
   }
 
