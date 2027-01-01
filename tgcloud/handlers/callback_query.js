@@ -46,6 +46,13 @@ function backKeyboard(lang, target = 'home') {
   return { inline_keyboard: [[{ text: t(lang, 'menuBack'), callback_data: `menu:${target}` }]] };
 }
 
+function automationKeyboard(lang, s) {
+  const enabled = s.autoEventsEnabled !== 0;
+  return { inline_keyboard: [
+    [{ text: t(lang, enabled ? 'eventsOffButton' : 'eventsOnButton'), callback_data: 'setting:autoEvents' }],
+    [{ text: t(lang, 'menuBack'), callback_data: 'menu:settings' }],
+  ] };
+}
 function settingsKeyboard(lang, s) {
   const state = (value) => value ? t(lang, 'enabled') : t(lang, 'disabled');
   return { inline_keyboard: [
@@ -97,8 +104,8 @@ async function showMenu(query, key, lang, chatId) {
       text = t(lang, 'settingsAdminOnly');
     } else {
       const s = await settingsFor(chatId);
-      text = t(lang, 'settingsTitle');
-      markup = settingsKeyboard(lang, s);
+      text = t(lang, 'toggleEvents');
+      markup = automationKeyboard(lang, s);
     }
   } else if (key === 'games') {
     text = t(lang, 'gamesInfo');
@@ -167,7 +174,7 @@ export default async function (query) {
     return;
   }
 
-  const settingMatch = /^setting:(moderation|events|autoMute|antiLinks|antiMentions)$/.exec(query.data || '');
+  const settingMatch = /^setting:(moderation|events|autoEvents|autoMute|antiLinks|antiMentions)$/.exec(query.data || '');
   if (settingMatch) {
     if (!groupContext) {
       await api.answerCallbackQuery({ callback_query_id: query.id });
@@ -183,6 +190,7 @@ export default async function (query) {
       const columns = {
         moderation: ['moderationEnabled', s.moderationEnabled !== 0],
         events: ['autoEventsEnabled', s.autoEventsEnabled !== 0],
+        autoEvents: ['autoEventsEnabled', s.autoEventsEnabled !== 0],
         autoMute: ['autoMuteEnabled', s.autoMuteEnabled === 1],
         antiLinks: ['antiLinksEnabled', s.antiLinksEnabled === 1],
         antiMentions: ['antiMentionsEnabled', s.antiMentionsEnabled === 1],
@@ -194,7 +202,9 @@ export default async function (query) {
       await api.editMessageText({
         chat_id: chatId, message_id: query.message.message_id,
         text: t(language, 'settingsTitle'),
-        reply_markup: settingsKeyboard(language, updated),
+        reply_markup: ['events', 'autoEvents'].includes(settingMatch[1])
+          ? automationKeyboard(language, updated)
+          : settingsKeyboard(language, updated),
       });
       await api.answerCallbackQuery({ callback_query_id: query.id });
     } catch {
