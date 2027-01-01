@@ -80,7 +80,7 @@ export default async function (message) {
     tgId: sender.id,
     firstName: sender.first_name || '',
     username: sender.username || null,
-    language: userLanguage,
+    language: languageOf(sender.language_code?.slice(0, 2)),
     messagesCount: 1,
   }).onConflictDoUpdate({
     target: users.tgId,
