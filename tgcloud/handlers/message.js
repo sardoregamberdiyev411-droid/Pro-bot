@@ -419,7 +419,7 @@ export default async function (message) {
       if (sender.id === game.lastUserId) {
         return reply(chat.id, t(lang, 'wordChainOtherPlayer'), message.message_id);
       }
-      const move = validateNextWord(game.currentWord, text);
+      const move = validateNextWord(game.currentWord, text, lang);
       if (!move.word) return reply(chat.id, t(lang, 'wordChainOneWord'), message.message_id);
       if (!move.valid) return reply(chat.id, t(lang, 'wordChainWrong', move.required), message.message_id);
       let usedWords = [];
