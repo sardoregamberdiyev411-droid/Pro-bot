@@ -96,7 +96,7 @@ export function gameDefinition(language, kind) {
 
 export function shouldStartAutomaticGame(lastStartedAt, now, activeGame = null) {
   if (now - Number(lastStartedAt || 0) < 30 * 60) return false;
-  if (activeGame?.status === 'active' && now - Number(activeGame.updatedAt || 0) < 30 * 60) return false;
+  if (activeGame?.status === 'active' && now - Number(activeGame.startedAt || activeGame.updatedAt || 0) < 30 * 60) return false;
   return true;
 }
 
