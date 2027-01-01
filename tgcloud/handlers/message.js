@@ -303,7 +303,12 @@ export default async function (message) {
     const messageCount = sameWindow ? previous.messageCount + 1 : 1;
     const rateViolation = messageCount >= 8;
     const spamCheck = inspectSpam(text);
-    const violation = rateViolation || spamCheck.suspicious;
+    const moderationSettings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
+    const hasLink = /https?:\\/\\/[^\\s]+|www\\.[^\\s]+/iu.test(text);
+    const mentionCount = [...text.matchAll(/@[a-z0-9_]{5,}/giu)].length;
+    const violation = rateViolation || spamCheck.suspicious
+      || (moderationSettings?.antiLinksEnabled === 1 && hasLink)
+      || (moderationSettings?.antiMentionsEnabled === 1 && mentionCount >= 5);
     const canWarnNow = !previous || now - previous.lastWarningAt >= 30;
 
     if (previous) {
