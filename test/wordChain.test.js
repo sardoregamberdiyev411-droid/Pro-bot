@@ -20,12 +20,14 @@ test('required next letter uses the final actual letter, not an apostrophe', () 
   assert.equal(requiredFirstLetter('соль', 'ru'), 'л');
   assert.equal(requiredFirstLetter('qush', 'uz'), 'sh');
   assert.equal(requiredFirstLetter('qoch', 'uz'), 'ch');
+  assert.equal(requiredFirstLetter('tog‘', 'uz'), "g'");
 });
 
 test('next word validation normalizes apostrophe variants and checks the chain', () => {
   assert.deepEqual(validateNextWord('kitob', 'Bahor'), { valid: true, word: 'bahor', required: 'b' });
   assert.deepEqual(validateNextWord('kitob', 'Baliq'), { valid: true, word: 'baliq', required: 'b' });
   assert.deepEqual(validateNextWord('daraxt', 'Tog‘'), { valid: true, word: "tog'", required: 't' });
+  assert.deepEqual(validateNextWord('tog‘', 'G‘alaba'), { valid: true, word: "g'alaba", required: "g'" });
   assert.equal(validateNextWord('bahor', 'kitob').valid, false);
   assert.deepEqual(validateNextWord('соль', 'лес', 'ru'), { valid: true, word: 'лес', required: 'л' });
 });
