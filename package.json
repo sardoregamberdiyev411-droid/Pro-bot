@@ -8,5 +8,8 @@
     "push": "tgcloud push",
     "migrate": "tgcloud migrate",
     "check": "node --check tgcloud/handlers/message.js && node --check tgcloud/schema.js && node --check tgcloud/lib/i18n.js && node --check tgcloud/lib/config.js"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "^0.3.0"
   }
 }
