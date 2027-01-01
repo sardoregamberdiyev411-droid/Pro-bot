@@ -26,6 +26,7 @@ export default async function (message) {
   const text = typeof message.text === 'string' ? message.text : '';
   const command = commandOf(text);
   const isPrivate = chat.type === 'private';
+  const activityDay = new Date().toISOString().slice(0, 10);
 
   // Persist counters and minimal metadata only; never store message text.
   await db.insert(users).values({
@@ -49,12 +50,16 @@ export default async function (message) {
     type: chat.type,
     title: chat.title || chat.first_name || '',
     messagesCount: 1,
+    dailyMessagesCount: 1,
+    activityDay,
   }).onConflictDoUpdate({
     target: chats.chatId,
     set: {
       type: chat.type,
       title: chat.title || chat.first_name || '',
       messagesCount: sql`${chats.messagesCount} + 1`,
+      dailyMessagesCount: sql`CASE WHEN ${chats.activityDay} = ${activityDay} THEN ${chats.dailyMessagesCount} + 1 ELSE 1 END`,
+      activityDay,
       lastSeenAt: new Date(),
     },
   }).run();
@@ -82,7 +87,8 @@ export default async function (message) {
   if (command === '/pulse') {
     if (isPrivate) return reply(chat.id, 'Bu buyruq guruh ichida ishlaydi.');
     const group = await db.select().from(chats).where(eq(chats.chatId, chat.id)).get();
-    return reply(chat.id, groupPulse(lang, group?.messagesCount || 0), message.message_id);
+    const count = group?.activityDay === activityDay ? group.dailyMessagesCount || 0 : 0;
+    return reply(chat.id, groupPulse(lang, count), message.message_id);
   }
 
   if (command === '/admin') {
