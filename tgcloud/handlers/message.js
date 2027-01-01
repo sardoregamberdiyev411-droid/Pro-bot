@@ -409,7 +409,7 @@ export default async function (message) {
   if (!isPrivate && text && !text.startsWith('/') && repliedToChainMessage) {
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (game) {
-      const lang = userLanguage;
+      const lang = groupLanguage;
       if (!game.currentWord) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
       const now = Math.floor(Date.now() / 1000);
       if (now - game.updatedAt > 600) {
