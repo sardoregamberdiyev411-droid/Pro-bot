@@ -1,0 +1,12 @@
+{
+  "name": "pro-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "status": "tgcloud status",
+    "push": "tgcloud push",
+    "migrate": "tgcloud migrate",
+    "check": "node --check tgcloud/handlers/message.js && node --check tgcloud/handlers/callback_query.js && node --check tgcloud/tasks/dailyCleanup.js"
+  }
+}
