@@ -174,13 +174,15 @@ export default async function (message) {
     if (shouldWarn) {
       await db.update(groupRateLimits).set({ lastWarningAt: now })
         .where(eq(groupRateLimits.key, rateKey)).run();
-      await reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'rateWarning'), message.message_id);
+      try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
+      await reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'rateWarning'));
       return;
     }
 
     const spamCheck = inspectSpam(text);
     if (spamCheck.suspicious) {
-      return reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'spamWarning'), message.message_id);
+      try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
+      return reply(chat.id, t(languageOf(sender.language_code?.slice(0, 2)), 'spamWarning'));
     }
   }
 
