@@ -18,6 +18,26 @@ async function reply(chatId, text, replyToMessageId) {
   });
 }
 
+async function welcomeNewMembers(message) {
+  const members = (message.new_chat_members || []).filter((member) => !member.is_bot);
+  if (!members.length) return;
+
+  const byLanguage = new Map();
+  for (const member of members) {
+    const lang = languageOf(member.language_code?.slice(0, 2));
+    const safeName = (member.first_name || 'do‘st').replace(/[\r\n]+/g, ' ').slice(0, 40);
+    const names = byLanguage.get(lang) || [];
+    names.push(safeName);
+    byLanguage.set(lang, names);
+  }
+
+  for (const [lang, names] of byLanguage) {
+    const shownNames = names.slice(0, 5).join(', ');
+    const suffix = names.length > 5 ? ` va yana ${names.length - 5} kishi` : '';
+    await reply(message.chat.id, t(lang, 'welcome', shownNames + suffix));
+  }
+}
+
 export default async function (message) {
   if (!message?.chat || !message?.from || message.from.is_bot) return;
 
@@ -64,6 +84,10 @@ export default async function (message) {
     },
   }).run();
 
+  if (Array.isArray(message.new_chat_members) && message.new_chat_members.length) {
+    await welcomeNewMembers(message);
+  }
+
   if (!text.startsWith('/')) return;
   const user = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
   const lang = languageOf(user?.language);
@@ -91,6 +115,11 @@ export default async function (message) {
     return reply(chat.id, groupPulse(lang, count), message.message_id);
   }
 
+  if (command === '/rules') {
+    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'));
+    return reply(chat.id, t(lang, 'rules'), message.message_id);
+  }
+
   if (command === '/admin') {
     if (!isPrivate || OWNER_USER_ID === 0 || sender.id !== OWNER_USER_ID) {
       return reply(chat.id, t(lang, 'adminOnly'));
@@ -98,7 +127,7 @@ export default async function (message) {
     const stats = {
       users: await db.$count(users),
       groups: await db.$count(chats, or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'))),
-      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).get())?.total || 0,
+      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).where(or(eq(chats.type, 'group'), eq(chats.type, 'supergroup'))).get())?.total || 0,
     };
     return reply(chat.id, t(lang, 'stats', stats));
   }
