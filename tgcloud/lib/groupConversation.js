@@ -102,8 +102,9 @@ export function addressedReply({ text, language = 'uz', botUsername, replyToBot 
   if (total >= 5) {
     const playful = Number(styleProfile?.playfulCount || 0);
     const questions = Number(styleProfile?.questionCount || 0);
+    const emojis = Number(styleProfile?.emojiCount || 0);
     const short = Number(styleProfile?.shortCount || 0);
-    if (playful >= 3 && playful > questions) return pack.playful;
+    if ((playful >= 3 || emojis >= 4) && playful >= questions) return pack.playful;
     if (questions >= 3 && questions > playful) return pack.question;
     if (short / total >= 0.65) return pack.concise;
   }
