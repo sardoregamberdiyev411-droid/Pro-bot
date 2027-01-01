@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { groupPulse } from '../tgcloud/lib/groupPulse.js';
 
 test('group pulse selects a low-activity line', () => {
-  assert.match(groupPulse('uz', 2), /jim rejimda/);
+  assert.match(groupPulse('uz', 2), /umumiy faollik/);
 });
 
 test('group pulse selects an active line', () => {
@@ -11,5 +11,5 @@ test('group pulse selects an active line', () => {
 });
 
 test('unknown language safely falls back to Uzbek', () => {
-  assert.match(groupPulse('xx', 10), /Guruh uyg‘oq/);
+  assert.match(groupPulse('xx', 10), /Guruhda faollik/);
 });
