@@ -179,7 +179,7 @@ const MESSAGES = {
     autoSpamWarning: (count, total) => `⚠️ Spam or rapid messages: warning ${count}/${total}. Repeated violations will restrict messaging for 10 minutes.`,
     autoMuted: (name, minutes) => `🔇 ${name} has been restricted for ${minutes} minutes after three warnings.`,
     autoMuteFailed: 'Could not apply the restriction. Give the bot permission to restrict group members.'
-    groupAdminPanel: (lang, mod, events) => `🛡 Group management\nLanguage: ${lang}\nModeration: ${mod}\nAutomatic events: ${events}\n\nUse the button to turn automatic events on or off. Commands: /modon, /modoff, /grouplang uz|ru|en.\nReply to a member’s message: /warn, /warnings, /resetwarns, /del, /mute 10.`,
+    groupAdminPanel: (lang, mod, events, autoMute) => `🛡 Group management\nLanguage: ${lang}\nModeration: ${mod}\nAutomatic events: ${events}\n\nUse the button to turn automatic events on or off. Commands: /modon, /modoff, /grouplang uz|ru|en.\nReply to a member’s message: /warn, /warnings, /resetwarns, /del, /mute 10.`,
     groupAdminOnly: 'Only group administrators can perform this action.',
     groupLangSet: 'Group language saved: ',
     eventsEnabled: 'Automatic group events enabled. The bot will start an event about every 4–5 hours.',
