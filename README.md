@@ -17,6 +17,7 @@ Loyiha Telegram Serverless uchun JavaScript modullari asosida quriladi. Serverle
 - `/pulse` orqali guruhning joriy UTC kunidagi faollik darajasini ko‘rsatish.
 - Botga bevosita murojaat qilinganda yoki uning xabariga javob berilganda qisqa javoblar; username to‘liq mosligi tekshiriladi, email va URL ichidagi o‘xshash matnlar murojaat hisoblanmaydi.
 - Joriy xabardagi so‘zlar va belgilar asosida hazilona yoki jiddiy ohangni ajratish; matn saqlanmaydi.
+- Guruhdagi bitta xabarda haddan tashqari ko‘p havola/belgilash, takroriy so‘z, belgilar oqimi yoki juda uzun matnni aniqlab, o‘chirmasdan ogohlantirish.
 - Xabarlarning to‘liq matni standart holatda saqlanmaydi.
 
 ## Ishga tushirish
@@ -37,4 +38,4 @@ Bot faollik hisoblagichlari va texnik hodisalarni qayd etadi. Shaxsiy profil faq
 
 ## Hozirgi cheklovlar
 
-`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va kengaytirilgan moderatsiya qoidalari hali qo‘shilmagan. Hozirgi murojaat javoblari kichik qoida to‘plamiga asoslanadi; ular hali katta til modeli bilan yaratilmaydi.
+`/pulse` UTC bo‘yicha kunlik hisoblagichdan foydalanadi; u hali soatlik yoki oxirgi 24 soatlik tahlil emas. Ichki hazillarni avtomatik o‘rganish, trend memlarini qidirish, o‘yinlar va administrator tasdig‘iga asoslangan o‘chirish/cheklash moderatsiyasi hali qo‘shilmagan. Spam tekshiruvi hozircha faqat bitta xabarning o‘zidagi aniq naqshlarni ko‘radi; foydalanuvchilar orasidagi xabarlar tezligini yoki takrorlanishini kuzatmaydi va xabarni o‘chirmaydi. Hozirgi murojaat javoblari kichik qoida to‘plamiga asoslanadi; ular hali katta til modeli bilan yaratilmaydi.
