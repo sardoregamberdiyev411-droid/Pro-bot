@@ -3,8 +3,6 @@ import { eq } from 'sdk/db';
 import { users } from '../schema.js';
 import { languageOf, t } from '../lib/i18n.js';
 
-const LANGUAGES = ['uz', 'ru', 'en'];
-
 export default async function (query) {
   if (!query?.id) return;
 
