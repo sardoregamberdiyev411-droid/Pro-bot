@@ -150,7 +150,7 @@ export default async function (message) {
 
   // One-to-one hidden group message relay. Message text is never persisted.
   if (!isPrivate && command === '/sir') {
-    const parts = text.trim().split(/\\s+/);
+    const parts = text.trim().split(/\s+/);
     const repliedUser = message.reply_to_message?.from;
     let target = repliedUser && !repliedUser.is_bot ? repliedUser : null;
     let body = '';
@@ -179,7 +179,7 @@ export default async function (message) {
     } catch {
       return reply(chat.id, t(userLanguage, 'hiddenDeleteFailed'), message.message_id);
     }
-    const senderName = (sender.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
+    const senderName = (sender.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
     const recipientName = (target.first_name || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
     try {
       await api.sendMessage({ chat_id: target.id, text: t(languageOf(recipientRecord.language), 'hiddenReceived', senderName, body) });
