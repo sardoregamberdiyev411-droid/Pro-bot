@@ -147,7 +147,7 @@ export function renderGroupGame(language, state) {
   if (!definition) return null;
   if (state.status === 'finished') {
     const summary = state.path.map((choice, index) => `${index + 1}️⃣ ${definition.stages[index].options[choice]}`).join('\n');
-    return { text: `${definition.title}\n\n${labels.result}\n${summary}\n\n${labels.tie}`, keyboard: [[{ text: labels.replay, callback_data: `story:start:${state.kind}` }]] };
+    return { text: `${definition.title}\n\n${labels.result}\n${summary}\n\n${labels.finalNote}`, keyboard: [[{ text: labels.replay, callback_data: `story:start:${state.kind}` }]] };
   }
   const originalStage = definition.stages[state.stage];
   const stage = { ...originalStage, scene: branchedScene(lang, state, originalStage.scene) };
