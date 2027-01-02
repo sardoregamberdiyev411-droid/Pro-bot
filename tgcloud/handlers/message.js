@@ -419,7 +419,7 @@ export default async function (message) {
           await reply(chat.id, t(lang, 'autoSpamWarning', warningCount, AUTO_MUTE_THRESHOLD));
           return;
         }
-        await db.update(groupRateLimits).set({ lastWarningAt: now })
+        await db.update(groupRateLimits).set({ warningCount: 0, lastWarningAt: now })
           .where(eq(groupRateLimits.key, rateKey)).run();
         await reply(chat.id, t(lang, rateViolation ? 'rateWarning' : 'spamWarning'));
       }
