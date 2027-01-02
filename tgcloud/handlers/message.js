@@ -221,6 +221,7 @@ export default async function (message) {
         return reply(chat.id, t(lang, 'adminOpenPrivateFirst'), message.message_id);
       }
       try {
+        try { await syncChatCommands(api, chat.id, settings?.language || lang); } catch { /* Keep the panel available if Telegram command scopes cannot be synced. */ }
         await api.sendMessage({
           chat_id: sender.id,
           text: t(settings?.language || 'uz', 'adminPrivatePanel', chat.title || 'Guruh'),
@@ -354,7 +355,7 @@ export default async function (message) {
     const spamCheck = inspectSpam(text);
     const moderationSettings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
     const hasLink = /https?:\/\/[^\s]+|www\.[^\s]+/iu.test(text);
-    const mentionCount = [...text.matchAll(/@[a-z0-9_]{5,}/giu)].length;
+    const mentionCount = [...text.matchAll(/@[a-z0-9_]{5,}/giu)].length + (message.entities || []).filter((entity) => entity.type === 'text_mention').length;
     const violation = rateViolation || spamCheck.suspicious
       || (moderationSettings?.antiLinksEnabled === 1 && hasLink)
       || (moderationSettings?.antiMentionsEnabled === 1 && mentionCount >= 5);
@@ -379,7 +380,7 @@ export default async function (message) {
       } catch {
         return;
       }
-      if (senderIsAdmin) return;
+      if (!member || senderIsAdmin) return;
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
       if (canWarnNow) {
         const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
