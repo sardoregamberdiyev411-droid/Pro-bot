@@ -13,6 +13,7 @@ import { dailyRiddle } from '../lib/riddle.js';
 import { dailyJoke } from '../lib/jokes.js';
 import { dailyStartWord, requiredFirstLetter } from '../lib/wordChain.js';
 import { startGroupGame, castGroupGameVote, resolveGroupGameStage, renderGroupGame } from '../lib/groupGameEngine.js';
+import { callGroupMembers } from '../lib/groupCall.js';
 
 async function callbackRequesterIsAdmin(chatId, userId) {
   try {
@@ -49,6 +50,7 @@ function adminHomeKeyboard(groupId, lang) {
     [{ text: t(lang, 'adminAutomation'), callback_data: `adminmenu:${groupId}:automation` }],
     [{ text: t(lang, 'menuGames'), callback_data: `adminmenu:${groupId}:games` }, { text: t(lang, 'menuStats'), callback_data: `adminmenu:${groupId}:stats` }],
     [{ text: t(lang, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
+    [{ text: t(lang, 'adminCallout'), callback_data: `adminmenu:${groupId}:call` }],
   ] };
 }
 
@@ -278,7 +280,7 @@ export default async function (query) {
     return;
   }
 
-  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|games|stats|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
+  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|games|stats|call|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
   if (adminMenuMatch) {
     const groupId = Number(adminMenuMatch[1]);
     const section = adminMenuMatch[2];
@@ -295,7 +297,18 @@ export default async function (query) {
       const settings = await settingsFor(groupId);
       let body;
       let keyboard;
-      if (section.startsWith('toggle:')) {
+      if (section === 'call') {
+        const result = await callGroupMembers(groupId);
+        const response = result.ok
+          ? t(language, 'calloutDone', result.sent, result.messages)
+          : result.reason === 'cooldown'
+            ? t(language, 'calloutCooldown', Math.ceil(result.remainingSeconds / 60))
+            : result.reason === 'partial'
+              ? t(language, 'calloutPartial', result.sent, result.total)
+              : t(language, 'calloutEmpty');
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: response, show_alert: true });
+        return;
+      } else if (section.startsWith('toggle:')) {
         const fields = {'toggle:autoEvents':'autoEventsEnabled','toggle:moderation':'moderationEnabled','toggle:autoMute':'autoMuteEnabled','toggle:antiLinks':'antiLinksEnabled','toggle:antiMentions':'antiMentionsEnabled'};
         const field = fields[section];
         const current = field === 'moderationEnabled' || field === 'autoEventsEnabled' ? settings[field] !== 0 : settings[field] === 1;
@@ -374,6 +387,7 @@ export default async function (query) {
             [{ text: t(language, 'menuGames'), callback_data: `adminmenu:${chatId}:games` }],
              [{ text: t(language, 'menuStats'), callback_data: `adminmenu:${chatId}:stats` }],
              [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${chatId}:warnings` }],
+             [{ text: t(language, 'adminCallout'), callback_data: `adminmenu:${chatId}:call` }],
           ] },
         });
         await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminPanelSent') });
