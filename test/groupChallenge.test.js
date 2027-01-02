@@ -25,3 +25,10 @@ test('returns a fresh options array', () => {
   first.options.push('unexpected');
   assert.equal(dailyGroupChallenge('en', 3).options.length, 3);
 });
+
+test('each language has eight distinct team challenges', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const questions = Array.from({ length: 8 }, (_, seed) => dailyGroupChallenge(language, seed).question);
+    assert.equal(new Set(questions).size, 8);
+  }
+});
