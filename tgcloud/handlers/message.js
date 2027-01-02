@@ -15,6 +15,7 @@ import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
 import { inspectSpam } from '../lib/spamGuard.js';
+import { callGroupMembers } from '../lib/groupCall.js';
 import { isModerationEnabled, isGroupAdministrator, AUTO_MUTE_THRESHOLD, AUTO_MUTE_DURATION_SECONDS, nextAutomaticWarningCount, shouldApplyAutomaticMute } from '../lib/moderation.js';
 
 function commandOf(text = '') {
@@ -167,7 +168,11 @@ export default async function (message) {
   const lang = groupLanguage;
   command = normalizeCommand(command, lang);
 
-
+  if (command === '/unreg' || command === '/reg') {
+    const optedOut = command === '/unreg' ? 1 : 0;
+    await db.update(users).set({ calloutOptOut: optedOut }).where(eq(users.tgId, sender.id)).run();
+    return reply(chat.id, t(lang, optedOut ? 'calloutOptedOut' : 'calloutOptedIn'), message.message_id);
+  }
 
   // One-to-one hidden group message relay. Message text is never persisted.
   if (!isPrivate && command === '/sir') {
@@ -211,7 +216,7 @@ export default async function (message) {
     return;
   }
 
-  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute'].includes(command)) {
+  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute', '/all'].includes(command)) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     }
@@ -232,6 +237,7 @@ export default async function (message) {
             [{ text: t(settings?.language || 'uz', 'menuGames'), callback_data: `adminmenu:${chat.id}:games` }],
             [{ text: t(settings?.language || 'uz', 'menuStats'), callback_data: `adminmenu:${chat.id}:stats` }],
             [{ text: t(settings?.language || 'uz', 'adminWarnings'), callback_data: `adminmenu:${chat.id}:warnings` }],
+            [{ text: t(settings?.language || 'uz', 'adminCallout'), callback_data: `adminmenu:${chat.id}:call` }],
             [{ text: t(settings?.language || 'uz', 'adminBack'), callback_data: `adminmenu:${chat.id}:home` }],
           ] },
         });
@@ -239,6 +245,13 @@ export default async function (message) {
       } catch {
         return reply(chat.id, t(lang, 'adminOpenPrivateFirst'), message.message_id);
       }
+    }
+    if (command === '/all') {
+      const result = await callGroupMembers(chat.id);
+      if (result.ok) return reply(chat.id, t(lang, 'calloutDone', result.sent, result.messages), message.message_id);
+      if (result.reason === 'cooldown') return reply(chat.id, t(lang, 'calloutCooldown', Math.ceil(result.remainingSeconds / 60)), message.message_id);
+      if (result.reason === 'partial') return reply(chat.id, t(lang, 'calloutPartial', result.sent, result.total), message.message_id);
+      return reply(chat.id, t(lang, 'calloutEmpty'), message.message_id);
     }
     if (command === '/grouplang') {
       const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
