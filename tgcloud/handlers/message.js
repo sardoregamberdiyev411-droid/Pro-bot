@@ -229,6 +229,8 @@ export default async function (message) {
           reply_markup: { inline_keyboard: [
             [{ text: t(settings?.language || 'uz', 'adminModeration'), callback_data: `adminmenu:${chat.id}:moderation` }],
             [{ text: t(settings?.language || 'uz', 'adminAutomation'), callback_data: `adminmenu:${chat.id}:automation` }],
+            [{ text: t(settings?.language || 'uz', 'menuGames'), callback_data: `adminmenu:${chat.id}:games` }],
+            [{ text: t(settings?.language || 'uz', 'menuStats'), callback_data: `adminmenu:${chat.id}:stats` }],
             [{ text: t(settings?.language || 'uz', 'adminWarnings'), callback_data: `adminmenu:${chat.id}:warnings` }],
             [{ text: t(settings?.language || 'uz', 'adminBack'), callback_data: `adminmenu:${chat.id}:home` }],
           ] },
@@ -364,8 +366,18 @@ export default async function (message) {
     }
 
     if (violation) {
+      // Skip anonymous administrator posts and fail closed when Telegram cannot verify the sender's role.
+      if (message.sender_chat) return;
+      let senderIsAdmin;
+      try {
+        const member = await api.getChatMember({ chat_id: chat.id, user_id: sender.id });
+        senderIsAdmin = isGroupAdministrator(member);
+      } catch {
+        return;
+      }
+      if (senderIsAdmin) return;
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
-      if (canWarnNow && !await requesterIsChatAdmin(chat.id, sender.id)) {
+      if (canWarnNow) {
         const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
         if (settings?.autoMuteEnabled === 1) {
           const recentWarnings = previous?.lastWarningAt && now - previous.lastWarningAt <= 86400
@@ -375,7 +387,13 @@ export default async function (message) {
             try {
               await api.restrictChatMember({
                 chat_id: chat.id, user_id: sender.id,
-                permissions: { can_send_messages: false },
+                permissions: {
+                  can_send_messages: false, can_send_audios: false, can_send_documents: false,
+                  can_send_photos: false, can_send_videos: false, can_send_video_notes: false,
+                  can_send_voice_notes: false, can_send_polls: false, can_send_other_messages: false,
+                  can_add_web_page_previews: false,
+                },
+                use_independent_chat_permissions: true,
                 until_date: now + 10 * 60,
               });
               await db.update(groupRateLimits).set({ warningCount: 0, lastWarningAt: now })
@@ -455,9 +473,8 @@ export default async function (message) {
   if (!text.startsWith('/')) return;
   if (command === '/games') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
-    return reply(chat.id, t(lang, 'help'), message.message_id, {
-      inline_keyboard: [[{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }]],
-    });
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
   }
 
   if (command === '/groupmenu') {
@@ -482,8 +499,7 @@ export default async function (message) {
     const menuLanguage = languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || lang);
     return reply(chat.id, t(menuLanguage, 'help'), message.message_id, {
       inline_keyboard: [
-        [{ text: t(menuLanguage, 'menuGames'), callback_data: 'menu:games' }],
-        [{ text: t(menuLanguage, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(menuLanguage, 'menuStats'), callback_data: 'menu:stats' }],
+        [{ text: t(menuLanguage, 'menuCommunity'), callback_data: 'menu:community' }],
         [{ text: t(menuLanguage, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(menuLanguage, 'menuHelp'), callback_data: 'menu:help' }],
       ],
     });
@@ -560,6 +576,8 @@ export default async function (message) {
 
   if (command === '/faollar') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
     const members = await db.select().from(groupMembers)
       .where(eq(groupMembers.chatId, chat.id))
       .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`)
@@ -570,6 +588,8 @@ export default async function (message) {
 
   if (command === '/reyting') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
     const scores = await db.select().from(riddleScores)
       .where(eq(riddleScores.chatId, chat.id))
       .orderBy(sql`${riddleScores.points} DESC, ${riddleScores.solvedCount} DESC`)
@@ -631,6 +651,8 @@ export default async function (message) {
 
   if (command === '/pulse') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
+    if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+    return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
     const group = await db.select().from(chats).where(eq(chats.chatId, chat.id)).get();
     const count = group?.activityDay === activityDay ? group.dailyMessagesCount || 0 : 0;
     return reply(chat.id, groupPulse(lang, count), message.message_id);
