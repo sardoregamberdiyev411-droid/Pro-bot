@@ -1,33 +1,60 @@
 export const COMMAND_MENU = {
   uz: [
-    ['profil', 'Shaxsiy profilingiz'], ['til', 'Tilni tanlash: uz, ru, en'], ['sir', 'Yashirin xabar yuborish'],
-    ['hazil', 'Kunlik guruh hazili'], ['faollar', 'Guruhdagi faol a’zolar'],
-    ['topishmoq', 'Kunlik topishmoq'], ['reyting', 'Topishmoq reytingi'],
-    ['bahs', 'Kunlik do‘stona bahs'], ['jamoa', 'Jamoaviy mini-o‘yin'],
-    ['zanjir', 'So‘z zanjiri'], ['zanjirstop', 'So‘z zanjirini to‘xtatish'],
-    ['savol', 'Guruh muhokamasi'], ['quiz', 'Guruh viktorinasi'],
-    ['pulse', 'Guruh faolligi'], ['qoidalar', 'Guruh odob qoidalari'],
-    ['yordam', 'Buyruqlar va yordam'],
+    ['start', 'Botni ishga tushirish'], ['yordam', 'Yordam va umumiy buyruqlar'],
+    ['profil', 'Shaxsiy profilingiz'], ['til', 'Tilni tanlash: uz, ru, en'],
+    ['sir', 'Yashirin xabar yuborish'], ['qoidalar', 'Guruh odob qoidalari'],
   ],
   ru: [
-    ['profil', 'Личный профиль'], ['yazyk', 'Выбрать язык: uz, ru, en'], ['sekret', 'Отправить скрытое сообщение'],
-    ['shutka', 'Шутка дня'], ['aktivnye', 'Активные участники'],
-    ['zagadka', 'Загадка дня'], ['reiting', 'Рейтинг загадок'],
-    ['diskussiya', 'Дружеская дискуссия'], ['komanda', 'Командная мини-игра'],
-    ['cepochka', 'Цепочка слов'], ['stopcepochki', 'Остановить цепочку'],
-    ['opros', 'Обсуждение группы'], ['quiz', 'Викторина группы'],
-    ['pulse', 'Активность группы'], ['pravila', 'Правила общения'],
-    ['pomosh', 'Помощь и команды'],
+    ['start', 'Запустить бота'], ['pomosh', 'Помощь и общие команды'],
+    ['profil', 'Личный профиль'], ['yazyk', 'Выбрать язык: uz, ru, en'],
+    ['sekret', 'Отправить скрытое сообщение'], ['pravila', 'Правила общения'],
   ],
   en: [
-    ['profile', 'Your personal profile'], ['language', 'Choose language: uz, ru, en'], ['secret', 'Send a private group message'],
-    ['joke', 'Daily group joke'], ['activity', 'Most active members'],
-    ['riddle', 'Daily riddle'], ['rating', 'Riddle leaderboard'],
-    ['debate', 'Friendly daily debate'], ['team', 'Team mini-game'],
-    ['wordchain', 'Word-chain game'], ['stopchain', 'Stop word-chain'],
-    ['poll', 'Group discussion poll'], ['quiz', 'Group quiz'],
-    ['pulse', 'Group activity'], ['rules', 'Group rules'],
-    ['help', 'Help and commands'],
+    ['start', 'Start the bot'], ['help', 'Help and general commands'],
+    ['profile', 'Your personal profile'], ['language', 'Choose language: uz, ru, en'],
+    ['secret', 'Send a hidden group message'], ['rules', 'Group guidelines'],
+  ],
+};
+
+export const ADMIN_COMMAND_MENU = {
+  uz: [
+    ['groupadmin', 'Guruhning shaxsiy admin paneli'],
+    ['guruh_tili', 'Guruh tilini tanlash: uz, ru, en'],
+    ['avtooyin', 'Avtomatik o‘yinlarni yoqish yoki o‘chirish'],
+    ['ogohlantir', 'A’zoga ogohlantirish berish'],
+    ['ogohlantirishlar', 'A’zoning ogohlantirishlarini ko‘rish'],
+    ['ogohlantirishni_tozala', 'Ogohlantirishlarni tozalash'],
+    ['ochir', 'Javob berilgan xabarni o‘chirish'],
+    ['chekla', 'A’zoni vaqtincha cheklash'],
+    ['moderatsiyani_yoq', 'Moderatsiyani yoqish'],
+    ['moderatsiyani_ochir', 'Moderatsiyani o‘chirish'],
+    ['guruh_holati', 'Moderatsiya holati'],
+  ],
+  ru: [
+    ['upravlenie', 'Личная панель управления группой'],
+    ['yazyk_gruppy', 'Язык группы: uz, ru, en'],
+    ['avtoigry', 'Включить или выключить автоигры'],
+    ['pred', 'Выдать предупреждение участнику'],
+    ['predy', 'Посмотреть предупреждения участника'],
+    ['sbros_pred', 'Сбросить предупреждения'],
+    ['udalit', 'Удалить сообщение'],
+    ['mut', 'Временно ограничить участника'],
+    ['moder_vkl', 'Включить модерацию'],
+    ['moder_vykl', 'Выключить модерацию'],
+    ['status_moder', 'Статус модерации'],
+  ],
+  en: [
+    ['groupadmin', 'Open the private group admin panel'],
+    ['grouplanguage', 'Set group language: uz, ru, en'],
+    ['autogames', 'Enable or disable automatic games'],
+    ['warn', 'Warn a member'],
+    ['warnings', 'View a member’s warnings'],
+    ['clearwarnings', 'Reset a member’s warnings'],
+    ['delete', 'Delete the replied-to message'],
+    ['restrict', 'Temporarily restrict a member'],
+    ['moderationon', 'Enable moderation'],
+    ['moderationoff', 'Disable moderation'],
+    ['moderation', 'Moderation status'],
   ],
 };
 
@@ -36,9 +63,18 @@ export function commandsForLanguage(language) {
   return entries.map(([command, description]) => ({ command, description }));
 }
 
+export function adminCommandsForLanguage(language) {
+  const entries = ADMIN_COMMAND_MENU[language] || ADMIN_COMMAND_MENU.uz;
+  return entries.map(([command, description]) => ({ command, description }));
+}
+
 export async function syncChatCommands(api, chatId, language) {
-  return api.setMyCommands({
+  await api.setMyCommands({
     commands: commandsForLanguage(language),
     scope: { type: 'chat', chat_id: chatId },
+  });
+  return api.setMyCommands({
+    commands: adminCommandsForLanguage(language),
+    scope: { type: 'chat_administrators', chat_id: chatId },
   });
 }
