@@ -17,6 +17,11 @@ test('flags excessive links and mentions', () => {
   assert.ok(inspectSpam(Array.from({ length: 12 }, (_, i) => `@person_${i}`).join(' ')).reasons.includes('mention_flood'));
 });
 
+test('recognizes Telegram links and plain domains as links', () => {
+  assert.ok(inspectSpam('t.me/example ' .repeat(5)).reasons.includes('link_flood'));
+  assert.ok(inspectSpam('example.com '.repeat(5)).reasons.includes('link_flood'));
+});
+
 test('flags extreme repeated characters and oversized messages', () => {
   assert.ok(inspectSpam('A'.repeat(25)).reasons.includes('character_flood'));
   assert.ok(inspectSpam('x'.repeat(4000)).reasons.includes('oversized_message'));
