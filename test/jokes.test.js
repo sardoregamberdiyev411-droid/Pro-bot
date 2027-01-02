@@ -18,3 +18,10 @@ test('unknown languages fall back to Uzbek', () => {
 test('different day seeds rotate the joke set', () => {
   assert.notEqual(dailyJoke('uz', 0), dailyJoke('uz', 1));
 });
+
+test('each language has ten distinct original jokes', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const jokes = Array.from({ length: 10 }, (_, seed) => dailyJoke(language, seed));
+    assert.equal(new Set(jokes).size, 10);
+  }
+});
