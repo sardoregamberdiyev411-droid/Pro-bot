@@ -188,13 +188,13 @@ async function showMenu(query, key, lang, chatId) {
       markup = settingsKeyboard(lang, s);
     }
   } else if (key === 'moderation') {
-    text = `${t(lang, 'toggleMod')}\\n\\n/modon — ${t(lang, 'modTurnedOn')}\\n/modoff — ${t(lang, 'modTurnedOff')}\\n/modstatus — ${t(lang, 'modEnabled')}`;
+    text = `${t(lang, 'toggleMod')}\n\n/modon — ${t(lang, 'modTurnedOn')}\n/modoff — ${t(lang, 'modTurnedOff')}\n/modstatus — ${t(lang, 'modEnabled')}`;
     markup = { inline_keyboard: [
       [{ text: t(lang, 'menuSettings'), callback_data: 'menu:controls' }],
       [{ text: t(lang, 'menuBack'), callback_data: 'menu:settings' }],
     ] };
   } else if (key === 'warnings') {
-    text = `${t(lang, 'warnUsage')}\\n${t(lang, 'deleteUsage')}\\n${t(lang, 'muteUsage')}\\n\\n/warn · /warnings · /resetwarns · /del · /mute 10`;
+    text = `${t(lang, 'warnUsage')}\n${t(lang, 'deleteUsage')}\n${t(lang, 'muteUsage')}\n\n/warn · /warnings · /resetwarns · /del · /mute 10`;
     markup = backKeyboard(lang, 'settings');
   } else if (key === 'automation') {
     const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
