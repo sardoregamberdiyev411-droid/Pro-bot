@@ -168,6 +168,16 @@ export default async function (message) {
   const lang = groupLanguage;
   command = normalizeCommand(command, lang);
 
+  // Remove group command messages while keeping the bot's replies visible.
+  // Deletion is best-effort; Telegram requires the bot to have delete-message rights.
+  if (!isPrivate && text.trim().startsWith('/')) {
+    try {
+      await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id });
+    } catch {
+      // Continue processing if the bot cannot delete the command message.
+    }
+  }
+
   if (command === '/unreg' || command === '/reg') {
     const optedOut = command === '/unreg' ? 1 : 0;
     await db.update(users).set({ calloutOptOut: optedOut }).where(eq(users.tgId, sender.id)).run();
@@ -202,12 +212,7 @@ export default async function (message) {
     }
     const senderName = (sender.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
     const recipientName = (target.first_name || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
-    // Validate the recipient and private-chat prerequisites before removing the public command.
-    try {
-      await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id });
-    } catch {
-      return reply(chat.id, t(lang, 'hiddenDeleteFailed'), message.message_id);
-    }
+    // The group command was already removed by the shared cleanup above.
     try {
       await api.sendMessage({ chat_id: target.id, text: t(languageOf(recipientRecord.language), 'hiddenReceived', senderName, body) });
       await api.sendMessage({ chat_id: sender.id, text: t(userLanguage, 'hiddenSent', recipientName, body) });
