@@ -250,7 +250,7 @@ export default async function (query) {
     return;
   }
 
-  const adminMenuMatch = /^adminmenu:(-?\\d+):(home|moderation|automation|warnings|games|stats|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
+  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|games|stats|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
   if (adminMenuMatch) {
     const groupId = Number(adminMenuMatch[1]);
     const section = adminMenuMatch[2];
@@ -360,7 +360,11 @@ export default async function (query) {
   const storyStart = /^story:start:(detective|roles|survival|teams)$/.exec(query.data || '');
   const storyVote = /^story:vote:(detective|roles|survival|teams):([0-2])$/.exec(query.data || '');
   const storyResolve = /^story:resolve:(detective|roles|survival|teams)$/.exec(query.data || '');
-  if (storyStart || storyVote || storyResolve) {
+  if (storyStart || storyResolve) {
+    await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminUseGroupadmin'), show_alert: true });
+    return;
+  }
+  if (storyVote) {
     if (!groupContext) {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupOnly'), show_alert: true });
       return;
