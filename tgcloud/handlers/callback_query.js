@@ -178,7 +178,7 @@ export default async function (query) {
     return;
   }
 
-  const adminMenuMatch = /^adminmenu:(-?\\d+):(home|moderation|automation|warnings|toggle:autoEvents|toggle:moderation|toggle:autoMute)$/.exec(query.data || '');
+  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|toggle:autoEvents|toggle:moderation|toggle:autoMute)$/.exec(query.data || '');
   if (adminMenuMatch) {
     const groupId = Number(adminMenuMatch[1]);
     const section = adminMenuMatch[2];
@@ -218,7 +218,7 @@ export default async function (query) {
           [{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }],
         ] };
       } else if (section === 'warnings') {
-        body = t(language, 'adminWarnings') + '\\n' + t(language, 'warnUsage') + '\\n' + t(language, 'deleteUsage') + '\\n' + t(language, 'muteUsage');
+        body = t(language, 'adminWarnings') + '\n' + t(language, 'warnUsage') + '\n' + t(language, 'deleteUsage') + '\n' + t(language, 'muteUsage');
         keyboard = { inline_keyboard: [[{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }]] };
       } else {
         body = t(language, 'adminPrivatePanel', String(groupId));
