@@ -151,6 +151,64 @@ export default async function (query) {
     ? (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get())?.language
     : (await db.select().from(users).where(eq(users.tgId, query.from?.id)).get())?.language) || query.from?.language_code?.slice(0, 2));
 
+  const adminMenuMatch = /^adminmenu:(-?\\d+):(home|moderation|automation|warnings|toggle:autoEvents|toggle:moderation|toggle:autoMute)$/.exec(query.data || '');
+  if (adminMenuMatch) {
+    const groupId = Number(adminMenuMatch[1]);
+    const section = adminMenuMatch[2];
+    if (chatType !== 'private' || !Number.isSafeInteger(groupId)) {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
+      return;
+    }
+    try {
+      const member = await api.getChatMember({ chat_id: groupId, user_id: query.from.id });
+      if (!isGroupAdministrator(member)) {
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
+        return;
+      }
+      const settings = await settingsFor(groupId);
+      let body;
+      let keyboard;
+      if (section.startsWith('toggle:')) {
+        const field = section === 'toggle:autoEvents' ? 'autoEventsEnabled'
+          : section === 'toggle:moderation' ? 'moderationEnabled' : 'autoMuteEnabled';
+        const current = settings[field] === 1 || (field !== 'autoMuteEnabled' && settings[field] !== 0);
+        await db.update(groupSettings).set({ [field]: current ? 0 : 1, updatedAt: new Date() })
+          .where(eq(groupSettings.chatId, groupId)).run();
+        const updated = await settingsFor(groupId);
+        body = t(language, 'adminPrivatePanel', String(groupId));
+        keyboard = { inline_keyboard: [
+          [{ text: `${t(language, 'adminModeration')}: ${updated.moderationEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:moderation` }],
+          [{ text: `${t(language, 'adminAutomation')}: ${updated.autoEventsEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoEvents` }],
+          [{ text: `${t(language, 'toggleAutoMute')}: ${updated.autoMuteEnabled === 1 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoMute` }],
+          [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
+        ] };
+      } else if (section === 'moderation' || section === 'automation') {
+        body = section === 'moderation' ? t(language, 'adminModeration') : t(language, 'adminAutomation');
+        keyboard = { inline_keyboard: [
+          [{ text: `${t(language, 'adminModeration')}: ${settings.moderationEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:moderation` }],
+          [{ text: `${t(language, 'adminAutomation')}: ${settings.autoEventsEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoEvents` }],
+          [{ text: `${t(language, 'toggleAutoMute')}: ${settings.autoMuteEnabled === 1 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoMute` }],
+          [{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }],
+        ] };
+      } else if (section === 'warnings') {
+        body = t(language, 'adminWarnings') + '\\n' + t(language, 'warnUsage') + '\\n' + t(language, 'deleteUsage') + '\\n' + t(language, 'muteUsage');
+        keyboard = { inline_keyboard: [[{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }]] };
+      } else {
+        body = t(language, 'adminPrivatePanel', String(groupId));
+        keyboard = { inline_keyboard: [
+          [{ text: t(language, 'adminModeration'), callback_data: `adminmenu:${groupId}:moderation` }],
+          [{ text: t(language, 'adminAutomation'), callback_data: `adminmenu:${groupId}:automation` }],
+          [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
+        ] };
+      }
+      await api.editMessageText({ chat_id: chatId, message_id: query.message.message_id, text: body, reply_markup: keyboard });
+      await api.answerCallbackQuery({ callback_query_id: query.id });
+    } catch {
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
+    }
+    return;
+  }
+
   const menuMatch = /^menu:(home|settings|controls|moderation|warnings|automation|games|community|stats|hidden|help)$/.exec(query.data || '');
   if (menuMatch) {
     if (!groupContext) {
