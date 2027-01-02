@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Video Hub — umumiy auditoriya uchun video kutubxonasi">
+  <title>Video Hub</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <a class="brand" href="#" aria-label="Video Hub bosh sahifa"><span class="brand-icon">V</span><span>VIDEO<span class="accent">HUB</span></span></a>
+      <span id="connection" class="connection">Ulanmoqda…</span>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="kicker">VIDEO KUTUBXONASI</p>
+        <h1>Yaxshi kontent.<br><span>Bir joyda.</span></h1>
+        <p>Ta’limiy lavhalar, oilaviy filmlar va animatsiyalar katalogi.</p>
+      </section>
+      <section class="catalog" aria-labelledby="catalog-title">
+        <div class="section-head"><div><p class="kicker">KASHF ETING</p><h2 id="catalog-title">Katalog</h2></div><span id="total" class="muted"></span></div>
+        <label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="Nomi bo‘yicha qidirish…" autocomplete="off"></label>
+        <div id="categories" class="categories" aria-label="Kategoriyalar">
+          <button class="chip active" data-category="">Barchasi</button>
+          <button class="chip" data-category="Ta’lim">Ta’lim</button>
+          <button class="chip" data-category="Film">Filmlar</button>
+          <button class="chip" data-category="Multfilm">Multfilmlar</button>
+        </div>
+        <div id="grid" class="grid" aria-live="polite"></div>
+        <p id="empty" class="empty" hidden>Video topilmadi.</p>
+      </section>
+    </main>
+    <nav class="nav" aria-label="Pastki navigatsiya">
+      <button class="nav-button active" id="catalog-tab">⌂<small>Katalog</small></button>
+      <button class="nav-button" id="favorites-tab">♡<small>Saqlanganlar</small></button>
+    </nav>
+    <dialog id="details" class="details">
+      <button id="close-details" class="close" aria-label="Yopish">×</button>
+      <div id="detail-art" class="detail-art"></div>
+      <p id="detail-category" class="kicker"></p><h2 id="detail-title"></h2>
+      <p id="detail-description" class="detail-description"></p>
+      <p class="hint">Video ijrosi media serveri ulangandan keyin yoqiladi.</p>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>
