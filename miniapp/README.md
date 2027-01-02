@@ -20,7 +20,7 @@ Node.js 20 yoki undan yangi versiya, npm va SQLite (mahalliy ishlab chiqish uchu
 3. `npm install`
 4. `npx prisma generate && npx prisma migrate dev --name init`
 5. `npm run dev`
-6. Frontend’ni HTTPS statik hostingga joylashtiring va `frontend/app.js` dagi `API_BASE` ni backend manziliga sozlang.
+7. Frontend’ni HTTPS statik hostingga joylashtiring va `frontend/config.js` dagi `VIDEO_HUB_API_BASE` qiymatini backend manziliga sozlang.
 
 ## Xavfsizlik
 
