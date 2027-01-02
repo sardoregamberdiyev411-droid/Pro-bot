@@ -7,6 +7,7 @@ export const users = table('users', {
   username: text('username'),
   language: text('language').notNull().default('uz'),
   messagesCount: integer('messages_count').notNull().default(0),
+  calloutOptOut: integer('callout_opt_out').notNull().default(0),
   createdAt: integer('created_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
   lastSeenAt: integer('last_seen_at', { mode: 'timestamp' }).default(sql`(unixepoch())`),
 }, (t) => ({ lastSeenIdx: index('idx_users_last_seen').on(t.lastSeenAt) }));
