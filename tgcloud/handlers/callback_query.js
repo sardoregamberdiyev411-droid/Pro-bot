@@ -1,5 +1,5 @@
 import { api, db } from 'sdk';
-import { users, groupSettings, groupMembers, chats, groupWordChains, groupGames } from '../schema.js';
+import { users, groupSettings, groupMembers, chats, groupWordChains, groupGames, riddleScores } from '../schema.js';
 import { eq, sql } from 'sdk/db';
 import { isGroupAdministrator } from '../lib/moderation.js';
 import { OWNER_USER_ID } from '../lib/config.js';
@@ -319,7 +319,11 @@ export default async function (query) {
         const group=await db.select().from(chats).where(eq(chats.chatId,groupId)).get();
         const total=await db.$count(groupMembers,eq(groupMembers.chatId,groupId));
         const leaders=members.length?members.map((m,i)=>`${i+1}. ${String(m.firstName||'User').slice(0,32)} — ${m.messagesCount}`).join('\n'):'—';
-        body=t(language,'statsGroup',total,group?.messagesCount||0,leaders);
+        const scores=await db.select().from(riddleScores).where(eq(riddleScores.chatId,groupId)).orderBy(sql`${riddleScores.points} DESC, ${riddleScores.solvedCount} DESC`).limit(5).all();
+        const riddleLeaders=scores.length?scores.map((m,i)=>`${i+1}. ${String(m.firstName||'User').slice(0,32)} — ${m.points}`).join('\n'):'—';
+        const today=new Date().toISOString().slice(0,10);
+        const todayMessages=group?.activityDay===today?group.dailyMessagesCount||0:0;
+        body=t(language,'statsGroup',total,group?.messagesCount||0,todayMessages,leaders,riddleLeaders);
         keyboard={inline_keyboard:[[{text:t(language,'adminBack'),callback_data:`adminmenu:${groupId}:home`}]]};
       } else if (section === 'games') {
         const savedGame=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
