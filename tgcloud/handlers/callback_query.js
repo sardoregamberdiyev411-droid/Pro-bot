@@ -315,7 +315,7 @@ export default async function (query) {
   const storyResolve = /^story:resolve:(detective|roles|survival|teams)$/.exec(query.data || '');
   if (storyStart || storyVote || storyResolve) {
     if (!groupContext) {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupOnly'), show_alert: true });
       return;
     }
     try {
