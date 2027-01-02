@@ -17,7 +17,7 @@ export function buildCalloutBatch(members) {
       type: 'text_mention',
       offset: text.length - name.length,
       length: name.length,
-      user: { id: member.userId },
+      user: { id: member.userId, is_bot: false, first_name: name },
     });
   }
   return { text, entities };
