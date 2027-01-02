@@ -73,8 +73,11 @@ export async function syncChatCommands(api, chatId, language) {
     commands: commandsForLanguage(language),
     scope: { type: 'chat', chat_id: chatId },
   });
-  return api.setMyCommands({
-    commands: adminCommandsForLanguage(language),
-    scope: { type: 'chat_administrators', chat_id: chatId },
-  });
+  if (Number(chatId) < 0) {
+    return api.setMyCommands({
+      commands: adminCommandsForLanguage(language),
+      scope: { type: 'chat_administrators', chat_id: chatId },
+    });
+  }
+  return true;
 }
