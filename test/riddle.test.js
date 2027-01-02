@@ -20,3 +20,10 @@ test('riddle answers ignore case, spaces and punctuation', () => {
 test('unknown language falls back to Uzbek and selection is deterministic', () => {
   assert.deepEqual(dailyRiddle('xx', 2), dailyRiddle('uz', 2));
 });
+
+test('each language has a ten-riddle bank with distinct selections', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const questions = Array.from({ length: 10 }, (_, seed) => dailyRiddle(language, seed).question);
+    assert.equal(new Set(questions).size, 10);
+  }
+});
