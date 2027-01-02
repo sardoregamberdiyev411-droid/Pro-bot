@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commandsForLanguage } from '../tgcloud/lib/commandMenu.js';
+import { commandsForLanguage, adminCommandsForLanguage } from '../tgcloud/lib/commandMenu.js';
 import { normalizeCommand } from '../tgcloud/lib/localizedCommands.js';
 
 test('each language has a complete, valid Telegram command menu', () => {
   for (const language of ['uz', 'ru', 'en']) {
     const commands = commandsForLanguage(language);
-    assert.ok(commands.length >= 10);
+    assert.ok(commands.length >= 5);
     assert.ok(commands.length <= 100);
     for (const item of commands) {
       assert.match(item.command, /^[a-z0-9_]{1,32}$/);
       assert.ok(item.description.length > 0 && item.description.length <= 256);
     }
+    const adminCommands = adminCommandsForLanguage(language);
+    assert.ok(adminCommands.some(item => item.command.includes('groupadmin') || item.command === 'upravlenie'));
+    assert.ok(adminCommands.some(item => item.command === 'warn' || item.command === 'ogohlantir' || item.command === 'pred'));
   }
 });
 
@@ -27,7 +30,7 @@ test('privileged group and owner commands are not exposed in public command menu
     'avtooyin', 'avtoigry', 'autogames', 'moderatsiya', 'moder_vkl',
     'moder_vykl', 'moderation', 'moderationon', 'moderationoff',
     'ogohlantir', 'ogohlantirishlar', 'pred', 'predy', 'warn', 'warnings',
-    'ochir', 'udalit', 'delete', 'chekla', 'mut', 'restrict', 'admin',
+    'ochir', 'udalit', 'delete', 'chekla', 'mut', 'restrict', 'admin', 'groupadmin', 'upravlenie',
   ]);
   for (const language of ['uz', 'ru', 'en']) {
     for (const item of commandsForLanguage(language)) {
