@@ -2,6 +2,7 @@ import { api, db } from 'sdk';
 import { users, groupSettings, groupMembers, chats, groupWordChains, groupGames } from '../schema.js';
 import { eq, sql } from 'sdk/db';
 import { isGroupAdministrator } from '../lib/moderation.js';
+import { OWNER_USER_ID } from '../lib/config.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { syncChatCommands } from '../lib/commandMenu.js';
 import { quizQuestion } from '../lib/quiz.js';
@@ -150,6 +151,32 @@ export default async function (query) {
   const language = languageOf((groupContext
     ? (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get())?.language
     : (await db.select().from(users).where(eq(users.tgId, query.from?.id)).get())?.language) || query.from?.language_code?.slice(0, 2));
+
+  if (query.data === 'owner:refresh') {
+    if (chatType !== 'private' || OWNER_USER_ID === 0 || query.from?.id !== OWNER_USER_ID) {
+      await api.answerCallbackQuery({ callback_query_id: query.id });
+      return;
+    }
+    const now = Math.floor(Date.now() / 1000);
+    const groupFilter = sql`(${chats.type} = 'group' OR ${chats.type} = 'supergroup')`;
+    const stats = {
+      users: await db.$count(users),
+      groups: await db.$count(chats, groupFilter),
+      messages: (await db.select({ total: sql`coalesce(sum(${chats.messagesCount}), 0)` }).from(chats).where(groupFilter).get())?.total || 0,
+      active7d: await db.$count(users, sql`${users.lastSeenAt} >= ${now - 7 * 86400}`),
+      inactive30d: await db.$count(users, sql`${users.lastSeenAt} < ${now - 30 * 86400}`),
+      uz: await db.$count(users, eq(users.language, 'uz')),
+      ru: await db.$count(users, eq(users.language, 'ru')),
+      en: await db.$count(users, eq(users.language, 'en')),
+    };
+    await api.editMessageText({
+      chat_id: chatId, message_id: query.message.message_id,
+      text: t(language, 'stats', stats),
+      reply_markup: { inline_keyboard: [[{ text: t(language, 'ownerRefresh'), callback_data: 'owner:refresh' }]] },
+    });
+    await api.answerCallbackQuery({ callback_query_id: query.id });
+    return;
+  }
 
   const adminMenuMatch = /^adminmenu:(-?\\d+):(home|moderation|automation|warnings|toggle:autoEvents|toggle:moderation|toggle:autoMute)$/.exec(query.data || '');
   if (adminMenuMatch) {
