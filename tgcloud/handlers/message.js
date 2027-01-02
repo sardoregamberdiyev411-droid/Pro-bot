@@ -374,13 +374,15 @@ export default async function (message) {
       // Skip anonymous administrator posts and fail closed when Telegram cannot verify the sender's role.
       if (message.sender_chat) return;
       let senderIsAdmin;
+      let senderVerified = false;
       try {
         const member = await api.getChatMember({ chat_id: chat.id, user_id: sender.id });
+        senderVerified = Boolean(member);
         senderIsAdmin = isGroupAdministrator(member);
       } catch {
         return;
       }
-      if (!member || senderIsAdmin) return;
+      if (!senderVerified || senderIsAdmin) return;
       try { await api.deleteMessage({ chat_id: chat.id, message_id: message.message_id }); } catch { /* Bot may lack delete permission. */ }
       if (canWarnNow) {
         const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
