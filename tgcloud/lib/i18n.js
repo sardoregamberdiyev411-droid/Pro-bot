@@ -239,7 +239,7 @@ const MESSAGES = {
     adminCalloutAll: '📣 Позвать всех участников',
     adminCalloutActive: '🔔 Позвать активных участников',
     calloutAllDone: (count, messages) => `📣 Приглашены ${count} известных участников в ${messages} сообщениях.`,
-    calloutActiveDone: (count, messages) => `🔔 Приглашены ${count} участников, активных за последние 24 часа, в ${messages} сообщениях.
+    calloutActiveDone: (count, messages) => `🔔 Приглашены ${count} участников, активных за последние 24 часа, в ${messages} сообщениях.`,
     calloutCooldown: (minutes) => `⏳ Повторный созыв будет доступен через ${minutes} мин.`,
     calloutEmpty: 'Не найдено подходящих участников, разрешивших упоминания.',
     calloutPartial: (sent, total) => `⚠️ Приглашено ${sent} из ${total}. При отправке остальных сообщений произошла ошибка.`,
@@ -371,7 +371,7 @@ const MESSAGES = {
     adminCalloutAll: '📣 Call all members',
     adminCalloutActive: '🔔 Call active members',
     calloutAllDone: (count, messages) => `📣 Called ${count} known members in ${messages} messages.`,
-    calloutActiveDone: (count, messages) => `🔔 Called ${count} members active in the last 24 hours in ${messages} messages.
+    calloutActiveDone: (count, messages) => `🔔 Called ${count} members active in the last 24 hours in ${messages} messages.`,
     calloutCooldown: (minutes) => `⏳ You can call members again in ${minutes} min.`,
     calloutEmpty: 'No eligible members who allow callouts were found.',
     calloutPartial: (sent, total) => `⚠️ Called ${sent} of ${total} members. Sending the remaining messages failed.`,
