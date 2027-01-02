@@ -40,7 +40,7 @@ test('hidden group message feature is documented in all supported languages', ()
 test('interactive menu sections and controls are translated in every language', () => {
   for (const language of ['uz', 'ru', 'en']) {
     for (const key of [
-      'menuSettings', 'menuGames', 'menuCommunity', 'menuStats', 'menuHidden',
+      'menuSettings', 'menuGames', 'menuCommunity', 'menuStats', 'menuHidden', 'adminAdvance', 'warningsUsage', 'resetWarningsUsage',
       'menuHelp', 'settingsTitle', 'gamesInfo', 'communityInfo', 'hiddenMenu',
       'toggleMod', 'toggleEvents', 'toggleAutoMute', 'toggleLinks', 'toggleMentions',
       'gameQuiz', 'gamePoll', 'gameRiddle', 'gameDebate', 'gameChallenge', 'gameJoke', 'gameChain',
