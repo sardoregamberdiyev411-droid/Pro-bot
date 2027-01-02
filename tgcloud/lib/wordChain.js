@@ -1,7 +1,7 @@
 const START_WORDS = {
-  uz: ['kitob', 'daraxt', 'shamol', 'bahor', 'telefon'],
-  ru: ['арбуз', 'город', 'река', 'машина', 'солнце'],
-  en: ['planet', 'river', 'garden', 'window', 'music'],
+  uz: ['kitob', 'daraxt', 'shamol', 'bahor', 'telefon', 'oyna', 'daryo', 'bulut', 'qalam', 'meva'],
+  ru: ['арбуз', 'город', 'река', 'машина', 'солнце', 'облако', 'книга', 'дорога', 'море', 'музыка'],
+  en: ['planet', 'river', 'garden', 'window', 'music', 'forest', 'bridge', 'camera', 'pencil', 'island'],
 };
 
 export function normalizeWord(value = '') {
