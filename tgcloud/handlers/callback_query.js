@@ -50,7 +50,8 @@ function adminHomeKeyboard(groupId, lang) {
     [{ text: t(lang, 'adminAutomation'), callback_data: `adminmenu:${groupId}:automation` }],
     [{ text: t(lang, 'menuGames'), callback_data: `adminmenu:${groupId}:games` }, { text: t(lang, 'menuStats'), callback_data: `adminmenu:${groupId}:stats` }],
     [{ text: t(lang, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
-    [{ text: t(lang, 'adminCallout'), callback_data: `adminmenu:${groupId}:call` }],
+    [{ text: t(lang, 'adminCalloutAll'), callback_data: `adminmenu:${groupId}:callall` }],
+    [{ text: t(lang, 'adminCalloutActive'), callback_data: `adminmenu:${groupId}:callactive` }],
   ] };
 }
 
@@ -280,7 +281,7 @@ export default async function (query) {
     return;
   }
 
-  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|games|stats|call|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
+  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|games|stats|callall|callactive|call|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
   if (adminMenuMatch) {
     const groupId = Number(adminMenuMatch[1]);
     const section = adminMenuMatch[2];
@@ -297,10 +298,11 @@ export default async function (query) {
       const settings = await settingsFor(groupId);
       let body;
       let keyboard;
-      if (section === 'call') {
-        const result = await callGroupMembers(groupId);
+      if (section === 'call' || section === 'callall' || section === 'callactive') {
+        const mode = section === 'callactive' ? 'active' : 'all';
+        const result = await callGroupMembers(groupId, mode);
         const response = result.ok
-          ? t(language, 'calloutDone', result.sent, result.messages)
+          ? t(language, mode === 'active' ? 'calloutActiveDone' : 'calloutAllDone', result.sent, result.messages)
           : result.reason === 'cooldown'
             ? t(language, 'calloutCooldown', Math.ceil(result.remainingSeconds / 60))
             : result.reason === 'partial'
@@ -387,7 +389,8 @@ export default async function (query) {
             [{ text: t(language, 'menuGames'), callback_data: `adminmenu:${chatId}:games` }],
              [{ text: t(language, 'menuStats'), callback_data: `adminmenu:${chatId}:stats` }],
              [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${chatId}:warnings` }],
-             [{ text: t(language, 'adminCallout'), callback_data: `adminmenu:${chatId}:call` }],
+             [{ text: t(language, 'adminCalloutAll'), callback_data: `adminmenu:${chatId}:callall` }],
+             [{ text: t(language, 'adminCalloutActive'), callback_data: `adminmenu:${chatId}:callactive` }],
           ] },
         });
         await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminPanelSent') });
