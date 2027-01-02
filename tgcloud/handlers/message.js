@@ -15,7 +15,7 @@ import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
 import { inspectSpam } from '../lib/spamGuard.js';
-import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
+import { isModerationEnabled, isGroupAdministrator, AUTO_MUTE_THRESHOLD, AUTO_MUTE_DURATION_SECONDS, nextAutomaticWarningCount, shouldApplyAutomaticMute } from '../lib/moderation.js';
 
 function commandOf(text = '') {
   const first = text.trim().split(/\s+/, 1)[0] || '';
@@ -389,10 +389,8 @@ export default async function (message) {
       if (canWarnNow) {
         const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
         if (settings?.autoMuteEnabled === 1) {
-          const recentWarnings = previous?.lastWarningAt && now - previous.lastWarningAt <= 86400
-            ? Number(previous.warningCount || 0) : 0;
-          const warningCount = recentWarnings + 1;
-          if (warningCount >= 3) {
+          const warningCount = nextAutomaticWarningCount(previous, now);
+          if (shouldApplyAutomaticMute(settings, warningCount)) {
             try {
               await api.restrictChatMember({
                 chat_id: chat.id, user_id: sender.id,
@@ -403,14 +401,14 @@ export default async function (message) {
                   can_add_web_page_previews: false,
                 },
                 use_independent_chat_permissions: true,
-                until_date: now + 10 * 60,
+                until_date: now + AUTO_MUTE_DURATION_SECONDS,
               });
               await db.update(groupRateLimits).set({ warningCount: 0, lastWarningAt: now })
                 .where(eq(groupRateLimits.key, rateKey)).run();
               await reply(chat.id, t(lang, 'autoMuted', sender.first_name || 'A’zo', 10));
               return;
             } catch {
-              await db.update(groupRateLimits).set({ warningCount: 2, lastWarningAt: now })
+              await db.update(groupRateLimits).set({ warningCount: AUTO_MUTE_THRESHOLD - 1, lastWarningAt: now })
                 .where(eq(groupRateLimits.key, rateKey)).run();
               await reply(chat.id, t(lang, 'autoMuteFailed'));
               return;
@@ -418,7 +416,7 @@ export default async function (message) {
           }
           await db.update(groupRateLimits).set({ warningCount, lastWarningAt: now })
             .where(eq(groupRateLimits.key, rateKey)).run();
-          await reply(chat.id, t(lang, 'autoSpamWarning', warningCount, 3));
+          await reply(chat.id, t(lang, 'autoSpamWarning', warningCount, AUTO_MUTE_THRESHOLD));
           return;
         }
         await db.update(groupRateLimits).set({ lastWarningAt: now })
