@@ -38,10 +38,82 @@ async function settingsFor(chatId) {
 
 function mainKeyboard(lang) {
   return { inline_keyboard: [
-    [{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
-    [{ text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(lang, 'menuStats'), callback_data: 'menu:stats' }],
+    [{ text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }],
     [{ text: t(lang, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
   ] };
+}
+
+function adminHomeKeyboard(groupId, lang) {
+  return { inline_keyboard: [
+    [{ text: t(lang, 'adminModeration'), callback_data: `adminmenu:${groupId}:moderation` }],
+    [{ text: t(lang, 'adminAutomation'), callback_data: `adminmenu:${groupId}:automation` }],
+    [{ text: t(lang, 'menuGames'), callback_data: `adminmenu:${groupId}:games` }, { text: t(lang, 'menuStats'), callback_data: `adminmenu:${groupId}:stats` }],
+    [{ text: t(lang, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
+  ] };
+}
+
+function adminGamesKeyboard(groupId, lang) {
+  const labels = { quiz:'gameQuiz', poll:'gamePoll', riddle:'gameRiddle', debate:'gameDebate', challenge:'gameChallenge', joke:'gameJoke', chain:'gameChain', detective:'gameDetective', roles:'gameRoles', survival:'gameSurvival', teams:'gameTeams' };
+  const kinds = Object.keys(labels);
+  const rows = [];
+  for (let i = 0; i < kinds.length; i += 2) rows.push(kinds.slice(i, i + 2).map(kind => ({ text:t(lang, labels[kind]), callback_data:`adminmenu:${groupId}:game:${kind}` })));
+  rows.push([{ text:t(lang, 'adminAdvance'), callback_data:`adminmenu:${groupId}:advance` }]);
+  rows.push([{ text:t(lang, 'adminBack'), callback_data:`adminmenu:${groupId}:home` }]);
+  return { inline_keyboard: rows };
+}
+
+function adminSettingsKeyboard(groupId, lang, settings, section) {
+  const state = value => value ? t(lang, 'enabled') : t(lang, 'disabled');
+  const rows = section === 'moderation' ? [
+    [{ text:`${t(lang,'toggleMod')}: ${state(settings.moderationEnabled !== 0)}`, callback_data:`adminmenu:${groupId}:toggle:moderation` }],
+    [{ text:`${t(lang,'toggleLinks')}: ${state(settings.antiLinksEnabled === 1)}`, callback_data:`adminmenu:${groupId}:toggle:antiLinks` }],
+    [{ text:`${t(lang,'toggleMentions')}: ${state(settings.antiMentionsEnabled === 1)}`, callback_data:`adminmenu:${groupId}:toggle:antiMentions` }],
+  ] : [
+    [{ text:`${t(lang,'toggleEvents')}: ${state(settings.autoEventsEnabled !== 0)}`, callback_data:`adminmenu:${groupId}:toggle:autoEvents` }],
+    [{ text:`${t(lang,'toggleAutoMute')}: ${state(settings.autoMuteEnabled === 1)}`, callback_data:`adminmenu:${groupId}:toggle:autoMute` }],
+  ];
+  rows.push([{ text:t(lang,'adminBack'), callback_data:`adminmenu:${groupId}:home` }]);
+  return { inline_keyboard: rows };
+}
+
+async function startGroupActivity(groupId, kind, lang, startedBy) {
+  const seed = Math.floor(Date.now() / 86400000);
+  if (['detective','roles','survival','teams'].includes(kind)) {
+    const state = startGroupGame(lang, kind);
+    if (!state) throw new Error('Unknown game');
+    state.startedBy = startedBy;
+    state.startedAt = Math.floor(Date.now() / 1000);
+    const view = renderGroupGame(lang, state);
+    const sent = await api.sendMessage({ chat_id:groupId, text:view.text, reply_markup:{inline_keyboard:view.keyboard} });
+    state.messageId = sent?.message_id || sent?.result?.message_id || null;
+    await db.insert(groupGames).values({ chatId:groupId, state:JSON.stringify(state), updatedAt:state.startedAt })
+      .onConflictDoUpdate({ target:groupGames.chatId, set:{state:JSON.stringify(state),updatedAt:state.startedAt} }).run();
+    return;
+  }
+  if (kind === 'quiz') {
+    const q=quizQuestion(lang,seed);
+    await api.sendPoll({chat_id:groupId,question:q.question,options:q.options.map(option=>({text:option})),type:'quiz',correct_option_id:q.correct,explanation:q.explanation,is_anonymous:true});
+  } else if (kind === 'poll') {
+    const p=dailyGroupPrompt(lang,seed);
+    await api.sendPoll({chat_id:groupId,question:p.question,options:p.options,is_anonymous:false,allows_multiple_answers:false});
+  } else if (kind === 'riddle') {
+    await api.sendMessage({chat_id:groupId,text:`🧩 ${dailyRiddle(lang,seed).question}`});
+  } else if (kind === 'debate') {
+    const d=dailyDebate(lang,seed);
+    await api.sendMessage({chat_id:groupId,text:t(lang,'debatePrompt',d.topic,d.left,d.right)});
+  } else if (kind === 'challenge') {
+    const c=dailyGroupChallenge(lang,seed);
+    await api.sendMessage({chat_id:groupId,text:c.intro});
+    await api.sendPoll({chat_id:groupId,question:c.question,options:c.options,is_anonymous:false,allows_multiple_answers:false,open_period:300});
+  } else if (kind === 'joke') {
+    await api.sendMessage({chat_id:groupId,text:`😄 ${dailyJoke(lang,seed)}`});
+  } else if (kind === 'chain') {
+    const word=dailyStartWord(lang,seed), now=Math.floor(Date.now()/1000);
+    await db.insert(groupWordChains).values({chatId:groupId,currentWord:word,usedWords:JSON.stringify([word]),lastUserId:startedBy,promptMessageId:0,turnCount:0,updatedAt:now})
+      .onConflictDoUpdate({target:groupWordChains.chatId,set:{currentWord:word,usedWords:JSON.stringify([word]),lastUserId:startedBy,promptMessageId:0,turnCount:0,updatedAt:now}}).run();
+    const sent=await api.sendMessage({chat_id:groupId,text:t(lang,'wordChainStarted',word,requiredFirstLetter(word,lang))});
+    await db.update(groupWordChains).set({promptMessageId:sent?.message_id||sent?.result?.message_id||0}).where(eq(groupWordChains.chatId,groupId)).run();
+  } else throw new Error('Unknown game');
 }
 
 function backKeyboard(lang, target = 'home') {
@@ -178,7 +250,7 @@ export default async function (query) {
     return;
   }
 
-  const adminMenuMatch = /^adminmenu:(-?\d+):(home|moderation|automation|warnings|toggle:autoEvents|toggle:moderation|toggle:autoMute)$/.exec(query.data || '');
+  const adminMenuMatch = /^adminmenu:(-?\\d+):(home|moderation|automation|warnings|games|stats|advance|toggle:autoEvents|toggle:moderation|toggle:autoMute|toggle:antiLinks|toggle:antiMentions|game:(?:quiz|poll|riddle|debate|challenge|joke|chain|detective|roles|survival|teams))$/.exec(query.data || '');
   if (adminMenuMatch) {
     const groupId = Number(adminMenuMatch[1]);
     const section = adminMenuMatch[2];
@@ -196,37 +268,43 @@ export default async function (query) {
       let body;
       let keyboard;
       if (section.startsWith('toggle:')) {
-        const field = section === 'toggle:autoEvents' ? 'autoEventsEnabled'
-          : section === 'toggle:moderation' ? 'moderationEnabled' : 'autoMuteEnabled';
-        const current = settings[field] === 1 || (field !== 'autoMuteEnabled' && settings[field] !== 0);
-        await db.update(groupSettings).set({ [field]: current ? 0 : 1, updatedAt: new Date() })
-          .where(eq(groupSettings.chatId, groupId)).run();
-        const updated = await settingsFor(groupId);
-        body = t(language, 'adminPrivatePanel', String(groupId));
-        keyboard = { inline_keyboard: [
-          [{ text: `${t(language, 'adminModeration')}: ${updated.moderationEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:moderation` }],
-          [{ text: `${t(language, 'adminAutomation')}: ${updated.autoEventsEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoEvents` }],
-          [{ text: `${t(language, 'toggleAutoMute')}: ${updated.autoMuteEnabled === 1 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoMute` }],
-          [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
-        ] };
+        const fields = {'toggle:autoEvents':'autoEventsEnabled','toggle:moderation':'moderationEnabled','toggle:autoMute':'autoMuteEnabled','toggle:antiLinks':'antiLinksEnabled','toggle:antiMentions':'antiMentionsEnabled'};
+        const field = fields[section];
+        const current = field === 'moderationEnabled' || field === 'autoEventsEnabled' ? settings[field] !== 0 : settings[field] === 1;
+        await db.update(groupSettings).set({[field]:current?0:1,updatedAt:new Date()}).where(eq(groupSettings.chatId,groupId)).run();
+        body=t(language,'adminPrivatePanel',String(groupId)); keyboard=adminHomeKeyboard(groupId,language);
+      } else if (section.startsWith('game:')) {
+        await startGroupActivity(groupId, section.slice(5), language, query.from.id);
+        await api.answerCallbackQuery({callback_query_id:query.id,text:t(language,'gameStarted')}); return;
+      } else if (section === 'advance') {
+        const saved=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
+        const state=saved?JSON.parse(saved.state):null;
+        const updated=resolveGroupGameStage(state);
+        if (!updated) { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нужно минимум два участника, чтобы продолжить.':language==='en'?'At least two members must vote before advancing.':'Keyingi bosqich uchun kamida ikki a’zo ovoz berishi kerak.',show_alert:true}); return; }
+        const now=Math.floor(Date.now()/1000);
+        await db.update(groupGames).set({state:JSON.stringify(updated),updatedAt:now}).where(eq(groupGames.chatId,groupId)).run();
+        const view=renderGroupGame(language,updated);
+        if(view && state?.messageId) await api.editMessageText({chat_id:groupId,message_id:state.messageId,text:view.text,reply_markup:{inline_keyboard:view.keyboard}});
+        body=t(language,'menuGames'); keyboard=adminGamesKeyboard(groupId,language);
+      } else if (section === 'stats') {
+        const members=await db.select().from(groupMembers).where(eq(groupMembers.chatId,groupId)).orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`).limit(3).all();
+        const group=await db.select().from(chats).where(eq(chats.chatId,groupId)).get();
+        const total=await db.$count(groupMembers,eq(groupMembers.chatId,groupId));
+        const leaders=members.length?members.map((m,i)=>`${i+1}. ${String(m.firstName||'User').slice(0,32)} — ${m.messagesCount}`).join('\\n'):'—';
+        body=t(language,'statsGroup',total,group?.messagesCount||0,leaders);
+        keyboard={inline_keyboard:[[{text:t(language,'adminBack'),callback_data:`adminmenu:${groupId}:home`}]]};
+      } else if (section === 'games') {
+        body=t(language,'gamesInfo'); keyboard=adminGamesKeyboard(groupId,language);
       } else if (section === 'moderation' || section === 'automation') {
-        body = section === 'moderation' ? t(language, 'adminModeration') : t(language, 'adminAutomation');
-        keyboard = { inline_keyboard: [
-          [{ text: `${t(language, 'adminModeration')}: ${settings.moderationEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:moderation` }],
-          [{ text: `${t(language, 'adminAutomation')}: ${settings.autoEventsEnabled !== 0 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoEvents` }],
-          [{ text: `${t(language, 'toggleAutoMute')}: ${settings.autoMuteEnabled === 1 ? t(language, 'enabled') : t(language, 'disabled')}`, callback_data: `adminmenu:${groupId}:toggle:autoMute` }],
-          [{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }],
-        ] };
+        body=section==='moderation'
+          ? `${t(language,'adminModeration')}\\n\\n${t(language,'modEnabled')}: ${settings.moderationEnabled!==0?t(language,'enabled'):t(language,'disabled')}\\n${t(language,'toggleLinks')}: ${settings.antiLinksEnabled===1?t(language,'enabled'):t(language,'disabled')}\\n${t(language,'toggleMentions')}: ${settings.antiMentionsEnabled===1?t(language,'enabled'):t(language,'disabled')}`
+          : `${t(language,'adminAutomation')}\\n\\n${t(language,'eventsEnabled')}\\n${t(language,'autoSpamWarning',1,3)}`;
+        keyboard=adminSettingsKeyboard(groupId,language,settings,section);
       } else if (section === 'warnings') {
-        body = t(language, 'adminWarnings') + '\n' + t(language, 'warnUsage') + '\n' + t(language, 'deleteUsage') + '\n' + t(language, 'muteUsage');
-        keyboard = { inline_keyboard: [[{ text: t(language, 'adminBack'), callback_data: `adminmenu:${groupId}:home` }]] };
+        body=`${t(language,'adminWarnings')}\\n\\n${t(language,'warnUsage')}\\n${t(language,'deleteUsage')}\\n${t(language,'muteUsage')}\\n\\n${language==='ru'?'Ручные предупреждения считаются отдельно и не запускают автоблокировку. При включённой автонастройке 3 автоматических предупреждения за 24 часа приводят к ограничению на 10 минут. Боту нужны права администратора на удаление сообщений и ограничение участников.':language==='en'?'Manual warnings are separate and do not trigger auto-mute. When enabled, 3 automatic spam warnings within 24 hours trigger a 10-minute restriction. The bot needs administrator rights to delete messages and restrict members.':'Qo‘lda berilgan ogohlantirishlar alohida hisoblanadi va avto-cheklashni ishga tushirmaydi. Avto-jazolash yoqilganda 24 soat ichida 3 ta avtomatik spam ogohlantirishi 10 daqiqalik cheklovga olib keladi. Botda xabar o‘chirish va a’zolarni cheklash admin huquqlari bo‘lishi kerak.'}`;
+        keyboard={inline_keyboard:[[{text:t(language,'adminBack'),callback_data:`adminmenu:${groupId}:home`}]]};
       } else {
-        body = t(language, 'adminPrivatePanel', String(groupId));
-        keyboard = { inline_keyboard: [
-          [{ text: t(language, 'adminModeration'), callback_data: `adminmenu:${groupId}:moderation` }],
-          [{ text: t(language, 'adminAutomation'), callback_data: `adminmenu:${groupId}:automation` }],
-          [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${groupId}:warnings` }],
-        ] };
+        body=t(language,'adminPrivatePanel',String(groupId)); keyboard=adminHomeKeyboard(groupId,language);
       }
       await api.editMessageText({ chat_id: chatId, message_id: query.message.message_id, text: body, reply_markup: keyboard });
       await api.answerCallbackQuery({ callback_query_id: query.id });
@@ -243,7 +321,7 @@ export default async function (query) {
       return;
     }
     // Group admin controls are never rendered into a shared group message.
-    if (['settings', 'controls', 'moderation', 'warnings', 'automation'].includes(menuMatch[1])) {
+    if (['settings', 'controls', 'moderation', 'warnings', 'automation', 'games', 'stats'].includes(menuMatch[1])) {
       try {
         const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
         if (!isGroupAdministrator(member)) {
@@ -256,7 +334,9 @@ export default async function (query) {
           reply_markup: { inline_keyboard: [
             [{ text: t(language, 'adminModeration'), callback_data: `adminmenu:${chatId}:moderation` }],
             [{ text: t(language, 'adminAutomation'), callback_data: `adminmenu:${chatId}:automation` }],
-            [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${chatId}:warnings` }],
+            [{ text: t(language, 'menuGames'), callback_data: `adminmenu:${chatId}:games` }],
+             [{ text: t(language, 'menuStats'), callback_data: `adminmenu:${chatId}:stats` }],
+             [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${chatId}:warnings` }],
           ] },
         });
         await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminPanelSent') });
@@ -273,40 +353,7 @@ export default async function (query) {
 
   const settingMatch = /^setting:(moderation|events|autoEvents|autoMute|antiLinks|antiMentions)$/.exec(query.data || '');
   if (settingMatch) {
-    if (!groupContext) {
-      await api.answerCallbackQuery({ callback_query_id: query.id });
-      return;
-    }
-    try {
-      const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
-      if (!isGroupAdministrator(member)) {
-        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
-        return;
-      }
-      const s = await settingsFor(chatId);
-      const columns = {
-        moderation: ['moderationEnabled', s.moderationEnabled !== 0],
-        events: ['autoEventsEnabled', s.autoEventsEnabled !== 0],
-        autoEvents: ['autoEventsEnabled', s.autoEventsEnabled !== 0],
-        autoMute: ['autoMuteEnabled', s.autoMuteEnabled === 1],
-        antiLinks: ['antiLinksEnabled', s.antiLinksEnabled === 1],
-        antiMentions: ['antiMentionsEnabled', s.antiMentionsEnabled === 1],
-      };
-      const [column, current] = columns[settingMatch[1]];
-      await db.update(groupSettings).set({ [column]: current ? 0 : 1, updatedAt: new Date() })
-        .where(eq(groupSettings.chatId, chatId)).run();
-      const updated = await settingsFor(chatId);
-      await api.editMessageText({
-        chat_id: chatId, message_id: query.message.message_id,
-        text: ['events', 'autoEvents'].includes(settingMatch[1]) ? t(language, 'toggleEvents') : t(language, 'settingsTitle'),
-        reply_markup: ['events', 'autoEvents'].includes(settingMatch[1])
-          ? automationKeyboard(language, updated)
-          : settingsKeyboard(language, updated),
-      });
-      await api.answerCallbackQuery({ callback_query_id: query.id });
-    } catch {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'eventsUpdateError'), show_alert: true });
-    }
+    await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminUseGroupadmin'), show_alert: true });
     return;
   }
 
@@ -372,52 +419,7 @@ export default async function (query) {
 
   const gameMatch = /^game:(quiz|poll|riddle|debate|challenge|joke|chain)$/.exec(query.data || '');
   if (gameMatch) {
-    if (!groupContext) {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupOnly'), show_alert: true });
-      return;
-    }
-    if (!await callbackRequesterIsAdmin(chatId, query.from.id)) {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupAdminOnly'), show_alert: true });
-      return;
-    }
-    const seed = Math.floor(Date.now() / 86400000);
-    try {
-      const kind = gameMatch[1];
-      if (kind === 'quiz') {
-        const q = quizQuestion(language, seed);
-        await api.sendPoll({ chat_id: chatId, question: q.question, options: q.options.map((option) => ({ text: option })), type: 'quiz', correct_option_id: q.correct, explanation: q.explanation, is_anonymous: true });
-      } else if (kind === 'poll') {
-        const p = dailyGroupPrompt(language, seed);
-        await api.sendPoll({ chat_id: chatId, question: p.question, options: p.options, is_anonymous: false, allows_multiple_answers: false });
-      } else if (kind === 'riddle') {
-        await api.sendMessage({ chat_id: chatId, text: `🧩 ${dailyRiddle(language, seed).question}` });
-      } else if (kind === 'debate') {
-        const d = dailyDebate(language, seed);
-        await api.sendMessage({ chat_id: chatId, text: t(language, 'debatePrompt', d.topic, d.left, d.right) });
-      } else if (kind === 'challenge') {
-        const challenge = dailyGroupChallenge(language, seed);
-        await api.sendMessage({ chat_id: chatId, text: challenge.intro });
-        await api.sendPoll({ chat_id: chatId, question: challenge.question, options: challenge.options, is_anonymous: false, allows_multiple_answers: false, open_period: 300 });
-      } else if (kind === 'joke') {
-        await api.sendMessage({ chat_id: chatId, text: `😄 ${dailyJoke(language, seed)}` });
-      } else if (kind === 'chain') {
-        const word = dailyStartWord(language, seed);
-        const now = Math.floor(Date.now() / 1000);
-        await db.insert(groupWordChains).values({
-          chatId, currentWord: word, usedWords: JSON.stringify([word]),
-          lastUserId: query.from.id, promptMessageId: 0, turnCount: 0, updatedAt: now,
-        }).onConflictDoUpdate({
-          target: groupWordChains.chatId,
-          set: { currentWord: word, usedWords: JSON.stringify([word]), lastUserId: query.from.id, promptMessageId: 0, turnCount: 0, updatedAt: now },
-        }).run();
-        const sent = await api.sendMessage({ chat_id: chatId, text: t(language, 'wordChainStarted', word, requiredFirstLetter(word, language)) });
-        await db.update(groupWordChains).set({ promptMessageId: sent?.message_id || sent?.result?.message_id || 0 })
-          .where(eq(groupWordChains.chatId, chatId)).run();
-      }
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'gameStarted') });
-    } catch {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'eventsUpdateError'), show_alert: true });
-    }
+    await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminUseGroupadmin'), show_alert: true });
     return;
   }
 
