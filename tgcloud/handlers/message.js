@@ -71,6 +71,7 @@ export default async function (message) {
   const chat = message.chat;
   const sender = message.from;
   const text = typeof message.text === 'string' ? message.text : '';
+  const moderationText = text || (typeof message.caption === 'string' ? message.caption : '');
   let command = commandOf(text);
   const isPrivate = chat.type === 'private';
   const activityDay = new Date().toISOString().slice(0, 10);
@@ -341,7 +342,7 @@ export default async function (message) {
     return reply(chat.id, t(lang, enabled ? 'modTurnedOn' : 'modTurnedOff'), message.message_id);
   }
 
-  if (!isPrivate && text && (await moderationEnabled(chat.id)
+  if (!isPrivate && moderationText && (await moderationEnabled(chat.id)
     || (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.autoMuteEnabled === 1
     || (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.antiLinksEnabled === 1
     || (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.antiMentionsEnabled === 1)) {
@@ -352,10 +353,11 @@ export default async function (message) {
     const windowStartedAt = sameWindow ? previous.windowStartedAt : now;
     const messageCount = sameWindow ? previous.messageCount + 1 : 1;
     const rateViolation = messageCount >= 8;
-    const spamCheck = inspectSpam(text);
+    const spamCheck = inspectSpam(moderationText);
     const moderationSettings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
-    const hasLink = /(?:https?:\/\/|www\.|t\.me\/|telegram\.me\/)[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/iu.test(text);
-    const mentionCount = [...text.matchAll(/@[a-z0-9_]{5,}/giu)].length + (message.entities || []).filter((entity) => entity.type === 'text_mention').length;
+    const entities = message.entities || message.caption_entities || [];
+    const hasLink = /(?:https?:\/\/|www\.|t\.me\/|telegram\.me\/)[^\s]+|(?:^|[^\w@.-])[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/iu.test(moderationText) || entities.some((entity) => entity.type === 'url' || entity.type === 'text_link');
+    const mentionCount = [...moderationText.matchAll(/@[a-z0-9_]{5,}/giu)].length + entities.filter((entity) => entity.type === 'text_mention').length;
     const violation = rateViolation || spamCheck.suspicious
       || (moderationSettings?.antiLinksEnabled === 1 && hasLink)
       || (moderationSettings?.antiMentionsEnabled === 1 && mentionCount >= 5);
