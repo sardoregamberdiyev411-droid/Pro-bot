@@ -454,14 +454,14 @@ export default async function (message) {
 
   if (!text.startsWith('/')) return;
   if (command === '/games') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     return reply(chat.id, t(lang, 'help'), message.message_id, {
       inline_keyboard: [[{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }]],
     });
   }
 
   if (command === '/groupmenu') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     }
@@ -504,7 +504,7 @@ export default async function (message) {
   }
 
   if (command === '/zanjir') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const startWord = dailyStartWord(lang, Math.floor(Date.now() / 86400000));
     const now = Math.floor(Date.now() / 1000);
@@ -527,7 +527,7 @@ export default async function (message) {
   }
 
   if (command === '/zanjirstop') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const game = await db.select().from(groupWordChains).where(eq(groupWordChains.chatId, chat.id)).get();
     if (!game) return reply(chat.id, t(lang, 'wordChainNoGame'), message.message_id);
@@ -536,20 +536,20 @@ export default async function (message) {
   }
 
   if (command === '/hazil') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     return reply(chat.id, `😄 ${dailyJoke(lang, Math.floor(Date.now() / 86400000))}`, message.message_id);
   }
 
   if (command === '/topishmoq') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const riddle = dailyRiddle(lang, Math.floor(Date.now() / 86400000));
     return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
   }
 
   if (command === '/faollar') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     const members = await db.select().from(groupMembers)
       .where(eq(groupMembers.chatId, chat.id))
       .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`)
@@ -559,7 +559,7 @@ export default async function (message) {
   }
 
   if (command === '/reyting') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     const scores = await db.select().from(riddleScores)
       .where(eq(riddleScores.chatId, chat.id))
       .orderBy(sql`${riddleScores.points} DESC, ${riddleScores.solvedCount} DESC`)
@@ -570,14 +570,14 @@ export default async function (message) {
   }
 
   if (command === '/bahs') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const debate = dailyDebate(lang, Math.floor(Date.now() / 86400000));
     return reply(chat.id, t(lang, 'debatePrompt', debate.topic, debate.left, debate.right), message.message_id);
   }
 
   if (command === '/jamoa') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const challenge = dailyGroupChallenge(lang, Math.floor(Date.now() / 86400000));
     await reply(chat.id, challenge.intro, message.message_id);
@@ -592,7 +592,7 @@ export default async function (message) {
   }
 
   if (command === '/savol') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const prompt = dailyGroupPrompt(lang, Math.floor(Date.now() / 86400000));
     return api.sendPoll({
@@ -605,7 +605,7 @@ export default async function (message) {
   }
 
   if (command === '/quiz') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const quiz = quizQuestion(lang, Math.floor(Date.now() / 86400000));
     return api.sendPoll({
@@ -620,14 +620,14 @@ export default async function (message) {
   }
 
   if (command === '/pulse') {
-    if (isPrivate) return reply(chat.id, 'Bu buyruq guruh ichida ishlaydi.');
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     const group = await db.select().from(chats).where(eq(chats.chatId, chat.id)).get();
     const count = group?.activityDay === activityDay ? group.dailyMessagesCount || 0 : 0;
     return reply(chat.id, groupPulse(lang, count), message.message_id);
   }
 
   if (command === '/rules') {
-    if (isPrivate) return reply(chat.id, t(lang, 'privateOnly'));
+    if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     return reply(chat.id, t(lang, 'rules'), message.message_id);
   }
 
