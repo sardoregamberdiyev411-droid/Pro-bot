@@ -48,7 +48,8 @@ test('a voter can change their vote and a tied stage selects the compromise opti
 test('rendered stage controls use compact callback data', () => {
   const state = startGroupGame('ru', 'survival');
   const view = renderGroupGame('ru', state);
-  assert.equal(view.keyboard.length, 4);
+  assert.equal(view.keyboard.length, 3);
+  assert.ok(view.keyboard.flat().every(button => !button.callback_data.startsWith('story:start:') && !button.callback_data.startsWith('story:resolve:')));
   for (const row of view.keyboard) {
     for (const button of row) assert.ok(button.callback_data.length <= 64);
   }
