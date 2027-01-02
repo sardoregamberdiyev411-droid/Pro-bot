@@ -14,7 +14,7 @@ Frontend Telegram Web App’dan olingan `initData` ni `Authorization: tma <initD
 ## API
 
 - `GET /api/health` — xizmat holati.
-- `GET /api/videos?query=&category=&cursor=&limit=` — katalog.
+- `GET /api/videos?query=&category=&limit=` — katalog.
 - `GET /api/videos/:id` — video tafsiloti.
 - `GET /api/me/favorites` — joriy foydalanuvchining saqlanganlari.
 - `PUT /api/me/favorites/:videoId` — saqlanganlarga qo‘shish.
