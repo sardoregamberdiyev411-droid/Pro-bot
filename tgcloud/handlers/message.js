@@ -539,7 +539,7 @@ export default async function (message) {
   if (command === '/zanjir') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const startWord = dailyStartWord(lang, Math.floor(Date.now() / 86400000));
+    const startWord = dailyStartWord(lang, Date.now() + Math.abs(Number(chat.id)));
     const now = Math.floor(Date.now() / 1000);
     await db.insert(groupWordChains).values({
       chatId: chat.id,
@@ -571,13 +571,13 @@ export default async function (message) {
   if (command === '/hazil') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    return reply(chat.id, `😄 ${dailyJoke(lang, Math.floor(Date.now() / 86400000))}`, message.message_id);
+    return reply(chat.id, `😄 ${dailyJoke(lang, Date.now() + Math.abs(Number(chat.id)))}`, message.message_id);
   }
 
   if (command === '/topishmoq') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const riddle = dailyRiddle(lang, Math.floor(Date.now() / 86400000));
+    const riddle = dailyRiddle(lang, Date.now() + Math.abs(Number(chat.id)));
     return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
   }
 
@@ -596,14 +596,14 @@ export default async function (message) {
   if (command === '/bahs') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const debate = dailyDebate(lang, Math.floor(Date.now() / 86400000));
+    const debate = dailyDebate(lang, Date.now() + Math.abs(Number(chat.id)));
     return reply(chat.id, t(lang, 'debatePrompt', debate.topic, debate.left, debate.right), message.message_id);
   }
 
   if (command === '/jamoa') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const challenge = dailyGroupChallenge(lang, Math.floor(Date.now() / 86400000));
+    const challenge = dailyGroupChallenge(lang, Date.now() + Math.abs(Number(chat.id)));
     await reply(chat.id, challenge.intro, message.message_id);
     return api.sendPoll({
       chat_id: chat.id,
@@ -618,7 +618,7 @@ export default async function (message) {
   if (command === '/savol') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const prompt = dailyGroupPrompt(lang, Math.floor(Date.now() / 86400000));
+    const prompt = dailyGroupPrompt(lang, Date.now() + Math.abs(Number(chat.id)));
     return api.sendPoll({
       chat_id: chat.id,
       question: prompt.question,
@@ -631,7 +631,7 @@ export default async function (message) {
   if (command === '/quiz') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
-    const quiz = quizQuestion(lang, Math.floor(Date.now() / 86400000));
+    const quiz = quizQuestion(lang, Date.now() + Math.abs(Number(chat.id)));
     return api.sendPoll({
       chat_id: chat.id,
       question: quiz.question,
