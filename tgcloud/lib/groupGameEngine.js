@@ -153,7 +153,7 @@ export function renderGroupGame(language, state) {
   if (!definition) return null;
   if (state.status === 'finished') {
     const summary = state.path.map((choice, index) => `${index + 1}️⃣ ${definition.stages[index].options[choice]}`).join('\n');
-    return { text: `${definition.title}\n\n${labels.result}\n${summary}\n\n${labels.finalNote}`, keyboard: [[{ text: labels.replay, callback_data: `story:start:${state.kind}` }]] };
+    return { text: `${definition.title}\n\n${labels.result}\n${summary}\n\n${labels.finalNote}`, keyboard: [] };
   }
   const originalStage = definition.stages[state.stage];
   const stage = { ...originalStage, scene: branchedScene(lang, state, originalStage.scene) };
@@ -162,7 +162,6 @@ export function renderGroupGame(language, state) {
     text: `${definition.title}\n\n${definition.intro}\n\n${labels.stages} ${state.stage + 1}/3\n${stage.scene}\n\n${labels.vote} ${voteCount}`,
     keyboard: [
       ...stage.options.map((option, index) => [{ text: option, callback_data: `story:vote:${state.kind}:${index}` }]),
-      [{ text: labels.finish, callback_data: `story:resolve:${state.kind}` }],
     ],
   };
 }
