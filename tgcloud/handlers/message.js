@@ -216,7 +216,7 @@ export default async function (message) {
     return;
   }
 
-  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute', '/all'].includes(command)) {
+  if (!isPrivate && ['/groupadmin', '/grouplang', '/events', '/warn', '/warnings', '/resetwarns', '/del', '/mute', '/all', '/call'].includes(command)) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     }
@@ -237,7 +237,8 @@ export default async function (message) {
             [{ text: t(settings?.language || 'uz', 'menuGames'), callback_data: `adminmenu:${chat.id}:games` }],
             [{ text: t(settings?.language || 'uz', 'menuStats'), callback_data: `adminmenu:${chat.id}:stats` }],
             [{ text: t(settings?.language || 'uz', 'adminWarnings'), callback_data: `adminmenu:${chat.id}:warnings` }],
-            [{ text: t(settings?.language || 'uz', 'adminCallout'), callback_data: `adminmenu:${chat.id}:call` }],
+            [{ text: t(settings?.language || 'uz', 'adminCalloutAll'), callback_data: `adminmenu:${chat.id}:callall` }],
+            [{ text: t(settings?.language || 'uz', 'adminCalloutActive'), callback_data: `adminmenu:${chat.id}:callactive` }],
             [{ text: t(settings?.language || 'uz', 'adminBack'), callback_data: `adminmenu:${chat.id}:home` }],
           ] },
         });
@@ -246,9 +247,10 @@ export default async function (message) {
         return reply(chat.id, t(lang, 'adminOpenPrivateFirst'), message.message_id);
       }
     }
-    if (command === '/all') {
-      const result = await callGroupMembers(chat.id);
-      if (result.ok) return reply(chat.id, t(lang, 'calloutDone', result.sent, result.messages), message.message_id);
+    if (command === '/all' || command === '/call') {
+      const mode = command === '/call' ? 'active' : 'all';
+      const result = await callGroupMembers(chat.id, mode);
+      if (result.ok) return reply(chat.id, t(lang, mode === 'active' ? 'calloutActiveDone' : 'calloutAllDone', result.sent, result.messages), message.message_id);
       if (result.reason === 'cooldown') return reply(chat.id, t(lang, 'calloutCooldown', Math.ceil(result.remainingSeconds / 60)), message.message_id);
       if (result.reason === 'partial') return reply(chat.id, t(lang, 'calloutPartial', result.sent, result.total), message.message_id);
       return reply(chat.id, t(lang, 'calloutEmpty'), message.message_id);
