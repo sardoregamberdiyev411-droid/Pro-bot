@@ -404,7 +404,12 @@ export default async function (query) {
           return;
         }
         if (storyVote) {
-          state = castGroupGameVote(state, query.from.id, Number(storyVote[2]));
+          const voted = castGroupGameVote(state, query.from.id, Number(storyVote[2]));
+          if (!voted) {
+            await api.answerCallbackQuery({ callback_query_id: query.id, text: language === 'ru' ? 'Игра уже завершена.' : language === 'en' ? 'This game has already ended.' : 'Bu o‘yin yakunlangan.', show_alert: true });
+            return;
+          }
+          state = voted;
         } else {
           state = resolveGroupGameStage(state);
           if (!state) {
