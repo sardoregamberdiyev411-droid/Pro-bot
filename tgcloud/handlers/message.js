@@ -1,12 +1,11 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnings, riddleScores, groupWordChains } from '../schema.js';
+import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnings, groupWordChains } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
 import { normalizeCommand } from '../lib/localizedCommands.js';
 import { syncChatCommands } from '../lib/commandMenu.js';
-import { groupPulse } from '../lib/groupPulse.js';
 import { quizQuestion } from '../lib/quiz.js';
 import { dailyGroupPrompt } from '../lib/groupPrompt.js';
 import { dailyGroupChallenge } from '../lib/groupChallenge.js';
@@ -15,7 +14,6 @@ import { addWordToHistory, dailyStartWord, hasWordBeenUsed, isExpectedWordChainR
 import { dailyRiddle, isRiddleAnswer } from '../lib/riddle.js';
 import { shouldAwardRiddlePoint } from '../lib/riddleScore.js';
 import { dailyJoke } from '../lib/jokes.js';
-import { formatGroupActivity } from '../lib/groupActivity.js';
 import { inspectSpam } from '../lib/spamGuard.js';
 import { isModerationEnabled, isGroupAdministrator } from '../lib/moderation.js';
 
@@ -311,7 +309,13 @@ export default async function (message) {
       try {
         await api.restrictChatMember({
           chat_id: chat.id, user_id: target.id,
-          permissions: { can_send_messages: false },
+          permissions: {
+            can_send_messages: false, can_send_audios: false, can_send_documents: false,
+            can_send_photos: false, can_send_videos: false, can_send_video_notes: false,
+            can_send_voice_notes: false, can_send_polls: false, can_send_other_messages: false,
+            can_add_web_page_previews: false,
+          },
+          use_independent_chat_permissions: true,
           until_date: Math.floor(Date.now() / 1000) + minutes * 60,
         });
         return reply(chat.id, t(lang, 'muted', targetName, minutes), message.message_id);
@@ -578,25 +582,12 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
-    const members = await db.select().from(groupMembers)
-      .where(eq(groupMembers.chatId, chat.id))
-      .orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`)
-      .limit(10).all();
-    if (!members.length) return reply(chat.id, t(lang, 'activityNoMembers'), message.message_id);
-    return reply(chat.id, t(lang, 'activityLeaderboard', formatGroupActivity(members)), message.message_id);
   }
 
   if (command === '/reyting') {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
-    const scores = await db.select().from(riddleScores)
-      .where(eq(riddleScores.chatId, chat.id))
-      .orderBy(sql`${riddleScores.points} DESC, ${riddleScores.solvedCount} DESC`)
-      .limit(10).all();
-    if (!scores.length) return reply(chat.id, t(lang, 'riddleNoScores'), message.message_id);
-    const lines = scores.map((entry, index) => `${index + 1}. ${entry.firstName}: ${entry.points}`);
-    return reply(chat.id, t(lang, 'riddleLeaderboard', lines.join('\n')), message.message_id);
   }
 
   if (command === '/bahs') {
@@ -653,9 +644,6 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
-    const group = await db.select().from(chats).where(eq(chats.chatId, chat.id)).get();
-    const count = group?.activityDay === activityDay ? group.dailyMessagesCount || 0 : 0;
-    return reply(chat.id, groupPulse(lang, count), message.message_id);
   }
 
   if (command === '/rules') {
