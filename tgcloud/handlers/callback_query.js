@@ -220,9 +220,16 @@ export default async function (query) {
   const chatId = query.message?.chat?.id;
   const chatType = query.message?.chat?.type;
   const groupContext = chatId && ['group', 'supergroup'].includes(chatType);
-  const language = languageOf((groupContext
-    ? (await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get())?.language
-    : (await db.select().from(users).where(eq(users.tgId, query.from?.id)).get())?.language) || query.from?.language_code?.slice(0, 2));
+  const adminTarget = /^adminmenu:(-?\d+):/.exec(query.data || '');
+  const languageSettings = groupContext
+    ? await db.select().from(groupSettings).where(eq(groupSettings.chatId, chatId)).get()
+    : adminTarget
+      ? await db.select().from(groupSettings).where(eq(groupSettings.chatId, Number(adminTarget[1]))).get()
+      : null;
+  const userSettings = !groupContext && !adminTarget
+    ? await db.select().from(users).where(eq(users.tgId, query.from?.id)).get()
+    : null;
+  const language = languageOf(languageSettings?.language || userSettings?.language || query.from?.language_code?.slice(0, 2));
 
   if (query.data === 'owner:refresh') {
     if (chatType !== 'private' || OWNER_USER_ID === 0 || query.from?.id !== OWNER_USER_ID) {
@@ -297,11 +304,11 @@ export default async function (query) {
         body=t(language,'gamesInfo'); keyboard=adminGamesKeyboard(groupId,language);
       } else if (section === 'moderation' || section === 'automation') {
         body=section==='moderation'
-          ? `${t(language,'adminModeration')}\\n\\n${t(language,'modEnabled')}: ${settings.moderationEnabled!==0?t(language,'enabled'):t(language,'disabled')}\\n${t(language,'toggleLinks')}: ${settings.antiLinksEnabled===1?t(language,'enabled'):t(language,'disabled')}\\n${t(language,'toggleMentions')}: ${settings.antiMentionsEnabled===1?t(language,'enabled'):t(language,'disabled')}`
-          : `${t(language,'adminAutomation')}\\n\\n${t(language,'eventsEnabled')}\\n${t(language,'autoSpamWarning',1,3)}`;
+          ? `${t(language,'adminModeration')}\n\n${language==='ru'?'Модерация удаляет спам и чрезмерно частые сообщения. Фильтр ссылок блокирует любую ссылку; фильтр упоминаний — от 5 упоминаний в одном сообщении. Администраторы исключены из автоматической модерации.':language==='en'?'Moderation deletes spam and rapid flooding. The link filter blocks any link; the mention filter blocks 5 or more mentions in one message. Administrators are excluded from automatic moderation.':'Moderatsiya spam va juda tez yuborilgan xabarlarni o‘chiradi. Havola filtri har qanday havolani, mention filtri esa bitta xabardagi 5 yoki undan ortiq belgilashni bloklaydi. Adminlarga avtomatik moderatsiya qo‘llanmaydi.'}\n\n${t(language,'toggleMod')}: ${settings.moderationEnabled!==0?t(language,'enabled'):t(language,'disabled')}\n${t(language,'toggleLinks')}: ${settings.antiLinksEnabled===1?t(language,'enabled'):t(language,'disabled')}\n${t(language,'toggleMentions')}: ${settings.antiMentionsEnabled===1?t(language,'enabled'):t(language,'disabled')}`
+          : `${t(language,'adminAutomation')}\n\n${settings.autoEventsEnabled!==0?t(language,'eventsEnabled'):t(language,'eventsDisabled')}\n${settings.autoMuteEnabled===1?t(language,'autoMuteOnAlert'):t(language,'autoMuteOffAlert')}\n${language==='ru'?'Автоограничение: 3 автоматических предупреждения за 24 часа = ограничение на 10 минут.':language==='en'?'Auto-restriction: 3 automatic warnings within 24 hours = a 10-minute restriction.':'Avto-cheklash: 24 soatda 3 ta avtomatik ogohlantirish = 10 daqiqalik cheklov.'}`;
         keyboard=adminSettingsKeyboard(groupId,language,settings,section);
       } else if (section === 'warnings') {
-        body=`${t(language,'adminWarnings')}\\n\\n${t(language,'warnUsage')}\\n${t(language,'deleteUsage')}\\n${t(language,'muteUsage')}\\n\\n${language==='ru'?'Ручные предупреждения считаются отдельно и не запускают автоблокировку. При включённой автонастройке 3 автоматических предупреждения за 24 часа приводят к ограничению на 10 минут. Боту нужны права администратора на удаление сообщений и ограничение участников.':language==='en'?'Manual warnings are separate and do not trigger auto-mute. When enabled, 3 automatic spam warnings within 24 hours trigger a 10-minute restriction. The bot needs administrator rights to delete messages and restrict members.':'Qo‘lda berilgan ogohlantirishlar alohida hisoblanadi va avto-cheklashni ishga tushirmaydi. Avto-jazolash yoqilganda 24 soat ichida 3 ta avtomatik spam ogohlantirishi 10 daqiqalik cheklovga olib keladi. Botda xabar o‘chirish va a’zolarni cheklash admin huquqlari bo‘lishi kerak.'}`;
+        body=`${t(language,'adminWarnings')}\\n\\n${t(language,'warnUsage')}\\n${t(language,'deleteUsage')}\\n${t(language,'muteUsage')}\\n\\n${language==='ru'?'Ручные предупреждения сохраняются до сброса и не запускают автоблокировку. При включённой настройке 3 автоматических предупреждения за 24 часа приводят к ограничению на 10 минут. Боту нужны права администратора на удаление сообщений и ограничение участников.':language==='en'?'Manual warnings are counted until reset and do not trigger auto-mute. When enabled, 3 automatic spam warnings within 24 hours trigger a 10-minute restriction. The bot needs administrator rights to delete messages and restrict members.':'Qo‘lda berilgan ogohlantirishlar bekor qilinmaguncha hisobda turadi va avto-cheklashni ishga tushirmaydi. Avto-jazolash yoqilganda 24 soat ichida 3 ta avtomatik spam ogohlantirishi 10 daqiqalik cheklovga olib keladi. Botda xabar o‘chirish va a’zolarni cheklash admin huquqlari bo‘lishi kerak.'}`;
         keyboard={inline_keyboard:[[{text:t(language,'adminBack'),callback_data:`adminmenu:${groupId}:home`}]]};
       } else {
         body=t(language,'adminPrivatePanel',String(groupId)); keyboard=adminHomeKeyboard(groupId,language);
