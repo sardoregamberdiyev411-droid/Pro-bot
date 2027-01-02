@@ -495,12 +495,22 @@ export default async function (message) {
   }
 
   if (command === '/lang') {
-    if (!isPrivate) return reply(chat.id, t(lang, 'privateOnly'), message.message_id);
     const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
-    if (!['uz', 'ru', 'en'].includes(requested)) return reply(chat.id, t(lang, 'badLang'));
-    await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
-    try { await syncChatCommands(api, chat.id, requested); } catch { /* Telegram command-menu sync can be retried after language selection. */ }
-    return reply(chat.id, t(requested, 'langSet') + requested);
+    if (!['uz', 'ru', 'en'].includes(requested)) {
+      return reply(chat.id, t(lang, isPrivate ? 'badLang' : 'badGroupLang'), message.message_id);
+    }
+    if (isPrivate) {
+      await db.update(users).set({ language: requested }).where(eq(users.tgId, sender.id)).run();
+      try { await syncChatCommands(api, chat.id, requested); } catch { /* Telegram command-menu sync can be retried after language selection. */ }
+    } else {
+      if (!await requesterIsChatAdmin(chat.id, sender.id)) {
+        return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
+      }
+      await db.update(groupSettings).set({ language: requested, updatedAt: new Date() })
+        .where(eq(groupSettings.chatId, chat.id)).run();
+      try { await syncChatCommands(api, chat.id, requested); } catch { /* Keep the group language even if Telegram menu sync fails. */ }
+    }
+    return reply(chat.id, t(requested, isPrivate ? 'langSet' : 'groupLangSet') + requested, message.message_id);
   }
 
   if (command === '/zanjir') {
