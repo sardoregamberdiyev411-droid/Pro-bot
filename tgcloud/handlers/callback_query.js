@@ -215,7 +215,7 @@ export default async function (query) {
       await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
       return;
     }
-    // The group-management sections are admin-only, including navigation callbacks.
+    // Group admin controls are never rendered into a shared group message.
     if (['settings', 'controls', 'moderation', 'warnings', 'automation'].includes(menuMatch[1])) {
       try {
         const member = await api.getChatMember({ chat_id: chatId, user_id: query.from.id });
@@ -223,8 +223,19 @@ export default async function (query) {
           await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
           return;
         }
+        await api.sendMessage({
+          chat_id: query.from.id,
+          text: t(language, 'adminPrivatePanel', query.message.chat.title || String(chatId)),
+          reply_markup: { inline_keyboard: [
+            [{ text: t(language, 'adminModeration'), callback_data: `adminmenu:${chatId}:moderation` }],
+            [{ text: t(language, 'adminAutomation'), callback_data: `adminmenu:${chatId}:automation` }],
+            [{ text: t(language, 'adminWarnings'), callback_data: `adminmenu:${chatId}:warnings` }],
+          ] },
+        });
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminPanelSent') });
+        return;
       } catch {
-        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'settingsAdminOnly'), show_alert: true });
+        await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'adminOpenPrivateFirst'), show_alert: true });
         return;
       }
     }
