@@ -2,7 +2,7 @@ const COMMANDS = {
   uz: {
     '/oyin': '/games', '/guruh': '/groupmenu', '/profil': '/profile',
     '/reyting': '/reyting', '/sir': '/sir', '/yordam': '/help', '/til': '/lang',
-    '/qoidalar': '/rules', '/chaqiruv': '/all',
+    '/qoidalar': '/rules', '/chaqiruv': '/all', '/faolchaqir': '/call',
     // Old names remain supported.
     '/oyinlar': '/games', '/yashirin': '/sir', '/guruhadmin': '/groupadmin',
     '/moderatsiya': '/modstatus', '/hazillar': '/hazil',
@@ -18,7 +18,7 @@ const COMMANDS = {
   ru: {
     '/igra': '/games', '/gruppa': '/groupmenu', '/profil': '/profile',
     '/reiting': '/reyting', '/sekret': '/sir', '/pomosh': '/help', '/yazyk': '/lang',
-    '/pravila': '/rules', '/prizyv': '/all',
+    '/pravila': '/rules', '/prizyv': '/all', '/aktivnyy_prizyv': '/call',
     // Old names remain supported.
     '/igry': '/games', '/upravlenie': '/groupadmin', '/moderatsiya': '/modstatus',
     '/shutka': '/hazil', '/zagadka': '/topishmoq', '/aktivnye': '/faollar',
@@ -33,7 +33,7 @@ const COMMANDS = {
   en: {
     '/game': '/games', '/group': '/groupmenu', '/profile': '/profile',
     '/rating': '/reyting', '/secret': '/sir', '/help': '/help', '/language': '/lang',
-    '/rules': '/rules', '/call': '/all',
+    '/rules': '/rules', '/call': '/call', '/all': '/all',
     // Old names remain supported.
     '/games': '/games', '/support': '/help', '/myprofile': '/profile',
     '/joke': '/hazil', '/riddle': '/topishmoq', '/activity': '/faollar',
