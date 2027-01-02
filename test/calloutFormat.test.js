@@ -19,6 +19,8 @@ test('callout batch creates clickable Telegram text mentions with correct UTF-16
     assert.equal(result.text.slice(entity.offset, entity.offset + entity.length).length, entity.length);
   }
   assert.deepEqual(result.entities.map(entity => entity.user.id), [101, 102]);
+  assert.equal(result.entities[1].user.first_name, '😀 Sardor');
+  assert.equal(result.entities[0].user.is_bot, false);
 });
 
 test('callout batch never exceeds five mentions', () => {
