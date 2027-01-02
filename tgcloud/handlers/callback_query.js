@@ -77,7 +77,7 @@ function adminSettingsKeyboard(groupId, lang, settings, section) {
 }
 
 async function startGroupActivity(groupId, kind, lang, startedBy) {
-  const seed = Math.floor(Date.now() / 86400000);
+  const seed = Date.now() + Math.abs(Number(groupId));
   if (['detective','roles','survival','teams'].includes(kind)) {
     const state = startGroupGame(lang, kind);
     if (!state) throw new Error('Unknown game');
