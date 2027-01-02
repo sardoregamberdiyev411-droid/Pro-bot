@@ -229,6 +229,8 @@ const MESSAGES = {
     badEvents: 'Использование: /events on или /events off.',
     badGroupLang: 'Использование: /grouplang uz, /grouplang ru или /grouplang en.',
     warnUsage: 'Чтобы выдать предупреждение, ответьте на сообщение участника командой /warn.',
+    warningsUsage: 'Посмотреть счётчик: ответьте на сообщение командой /warnings.',
+    resetWarningsUsage: 'Сбросить счётчик: ответьте на сообщение командой /resetwarns.',
     warnAdded: (name, count) => `⚠️ Предупреждение для ${name}. Всего предупреждений: ${count}.`,
     warnings: (name, count) => `📋 ${name}: предупреждений — ${count}.`,
     warningsReset: 'Счётчик предупреждений участника сброшен.',
