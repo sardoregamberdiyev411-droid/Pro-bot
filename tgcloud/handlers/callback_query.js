@@ -114,7 +114,11 @@ async function startGroupActivity(groupId, kind, lang, startedBy) {
     const p=dailyGroupPrompt(lang,seed);
     await api.sendPoll({chat_id:groupId,question:p.question,options:p.options,is_anonymous:false,allows_multiple_answers:false});
   } else if (kind === 'riddle') {
-    await api.sendMessage({chat_id:groupId,text:`🧩 ${dailyRiddle(lang,seed).question}`});
+    const riddle=dailyRiddle(lang,seed), now=Math.floor(Date.now()/1000);
+    const sent=await api.sendMessage({chat_id:groupId,text:`🧩 ${riddle.question}`});
+    const state={kind:'riddle',status:'active',question:riddle.question,answers:riddle.answers,displayAnswer:riddle.displayAnswer,startedBy,startedAt:now,messageId:sent?.message_id||sent?.result?.message_id||null};
+    await db.insert(groupGames).values({chatId:groupId,state:JSON.stringify(state),updatedAt:now})
+      .onConflictDoUpdate({target:groupGames.chatId,set:{state:JSON.stringify(state),updatedAt:now}}).run();
   } else if (kind === 'debate') {
     const d=dailyDebate(lang,seed);
     await api.sendMessage({chat_id:groupId,text:t(lang,'debatePrompt',d.topic,d.left,d.right)});
@@ -306,7 +310,7 @@ export default async function (query) {
       } else if (section === 'advance') {
         const saved=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
         const state=saved?JSON.parse(saved.state):null;
-        if (!state || state.status !== 'active') { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нет активной стратегической игры.':language==='en'?'There is no active strategy game.':'Hozir faol strategik o‘yin yo‘q.',show_alert:true}); return; }
+        if (!state || state.status !== 'active' || !['detective','roles','survival','teams'].includes(state.kind)) { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нет активной стратегической игры.':language==='en'?'There is no active strategy game.':'Hozir faol strategik o‘yin yo‘q.',show_alert:true}); return; }
         const updated=resolveGroupGameStage(state);
         if (!updated) { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нужно минимум два участника, чтобы продолжить.':language==='en'?'At least two members must vote before advancing.':'Keyingi bosqich uchun kamida ikki a’zo ovoz berishi kerak.',show_alert:true}); return; }
         const now=Math.floor(Date.now()/1000);
@@ -328,7 +332,7 @@ export default async function (query) {
       } else if (section === 'games') {
         const savedGame=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
         let hasActiveGame=false;
-        try { hasActiveGame=JSON.parse(savedGame?.state || 'null')?.status==='active'; } catch { hasActiveGame=false; }
+        try { const game=JSON.parse(savedGame?.state || 'null'); hasActiveGame=game?.status==='active' && ['detective','roles','survival','teams'].includes(game.kind); } catch { hasActiveGame=false; }
         body=t(language,'gamesInfo'); keyboard=adminGamesKeyboard(groupId,language,hasActiveGame);
       } else if (section === 'moderation' || section === 'automation') {
         body=adminSettingsText(language,settings,section);
