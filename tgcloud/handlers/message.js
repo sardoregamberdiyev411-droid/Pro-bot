@@ -1,6 +1,6 @@
 import { api, db } from 'sdk';
 import { sql, eq, or } from 'sdk/db';
-import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnings, groupWordChains } from '../schema.js';
+import { users, chats, groupMembers, groupRateLimits, groupSettings, groupWarnings, groupWordChains, groupGames, riddleScores } from '../schema.js';
 import { OWNER_USER_ID, BOT_USERNAME } from '../lib/config.js';
 import { addressedReply } from '../lib/groupConversation.js';
 import { languageOf, t } from '../lib/i18n.js';
@@ -427,6 +427,49 @@ export default async function (message) {
     }
   }
 
+
+  if (!isPrivate && text && !text.startsWith('/') && message.reply_to_message?.message_id) {
+    const savedRiddle = await db.select().from(groupGames).where(eq(groupGames.chatId, chat.id)).get();
+    let riddleState = null;
+    try { riddleState = JSON.parse(savedRiddle?.state || 'null'); } catch { riddleState = null; }
+    if (riddleState?.kind === 'riddle' && riddleState.status === 'active'
+      && Number(riddleState.messageId) === Number(message.reply_to_message.message_id)) {
+      const now = Math.floor(Date.now() / 1000);
+      if (now - Number(riddleState.startedAt || 0) > 600) {
+        riddleState.status = 'expired';
+        await db.update(groupGames).set({ state: JSON.stringify(riddleState), updatedAt: now }).where(eq(groupGames.chatId, chat.id)).run();
+        return reply(chat.id, t(lang, 'riddleExpired'), message.message_id);
+      }
+      if (!isRiddleAnswer(text, riddleState)) {
+        return reply(chat.id, t(lang, 'riddleTryAgain'), message.message_id);
+      }
+      riddleState.status = 'finished';
+      riddleState.solvedBy = sender.id;
+      await db.update(groupGames).set({ state: JSON.stringify(riddleState), updatedAt: now }).where(eq(groupGames.chatId, chat.id)).run();
+      const scoreKey = `${chat.id}:${sender.id}`;
+      const previousScore = await db.select().from(riddleScores).where(eq(riddleScores.key, scoreKey)).get();
+      const day = new Date().toISOString().slice(0, 10);
+      const awardPoint = shouldAwardRiddlePoint(previousScore, day);
+      if (previousScore) {
+        await db.update(riddleScores).set({
+          firstName: (sender.first_name || 'User').slice(0, 40),
+          points: awardPoint ? sql`${riddleScores.points} + 1` : riddleScores.points,
+          solvedCount: sql`${riddleScores.solvedCount} + 1`,
+          lastSolvedDay: awardPoint ? day : previousScore.lastSolvedDay,
+        }).where(eq(riddleScores.key, scoreKey)).run();
+      } else {
+        await db.insert(riddleScores).values({
+          key: scoreKey, chatId: chat.id, userId: sender.id,
+          firstName: (sender.first_name || 'User').slice(0, 40),
+          points: 1, solvedCount: 1, lastSolvedDay: day,
+        }).run();
+      }
+      return reply(chat.id, awardPoint
+        ? t(lang, 'riddleCorrect', riddleState.displayAnswer)
+        : t(lang, 'riddleAlreadyScored'), message.message_id);
+    }
+  }
+
   if (!isPrivate && text && BOT_USERNAME) {
     const memberStyle = await db.select().from(groupMembers)
       .where(eq(groupMembers.key, `${chat.id}:${sender.id}`)).get();
@@ -578,7 +621,17 @@ export default async function (message) {
     if (isPrivate) return reply(chat.id, t(lang, 'groupOnly'), message.message_id);
     if (!await requesterIsChatAdmin(chat.id, sender.id)) return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     const riddle = dailyRiddle(lang, Date.now() + Math.abs(Number(chat.id)));
-    return reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
+    const now = Math.floor(Date.now() / 1000);
+    const sent = await reply(chat.id, `🧩 ${riddle.question}`, message.message_id);
+    const state = {
+      kind: 'riddle', status: 'active', question: riddle.question,
+      answers: riddle.answers, displayAnswer: riddle.displayAnswer,
+      startedBy: sender.id, startedAt: now,
+      messageId: sent?.message_id || sent?.result?.message_id || null,
+    };
+    await db.insert(groupGames).values({ chatId: chat.id, state: JSON.stringify(state), updatedAt: now })
+      .onConflictDoUpdate({ target: groupGames.chatId, set: { state: JSON.stringify(state), updatedAt: now } }).run();
+    return;
   }
 
   if (command === '/faollar') {
