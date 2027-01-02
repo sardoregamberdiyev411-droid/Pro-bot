@@ -16,3 +16,10 @@ test('quiz selection is deterministic and falls back to Uzbek', () => {
   assert.deepEqual(quizQuestion('uz', 10), quizQuestion('uz', 10));
   assert.deepEqual(quizQuestion('unknown', 10), quizQuestion('uz', 10));
 });
+
+test('each language has ten distinct quiz questions', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const questions = Array.from({ length: 10 }, (_, seed) => quizQuestion(language, seed).question);
+    assert.equal(new Set(questions).size, 10);
+  }
+});
