@@ -1,4 +1,4 @@
-const URL_RE = /(?:https?:\/\/|www\.|t\.me\/|telegram\.me\/)[^\s]+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/giu;
+const URL_RE = /(?:https?:\/\/|www\.|t\.me\/|telegram\.me\/)[^\s]+|(?:^|[^\w@.-])[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/giu;
 const MENTION_RE = /@[a-z0-9_]{5,}/giu;
 
 export function inspectSpam(value = '') {
