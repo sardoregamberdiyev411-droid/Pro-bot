@@ -218,16 +218,25 @@ export default async function (message) {
     }
     const settings = await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get();
     if (command === '/groupadmin') {
-      return reply(chat.id, t(lang, 'groupAdminPanel',
-        settings?.language || 'uz',
-        settings?.moderationEnabled === 0 ? 'OFF' : 'ON',
-        settings?.autoEventsEnabled === 0 ? 'OFF' : 'ON',
-        settings?.autoMuteEnabled === 1 ? 'ON' : 'OFF'), message.message_id, {
-        inline_keyboard: [
-          [{ text: t(settings?.language || 'uz', settings?.autoEventsEnabled === 0 ? 'eventsOnButton' : 'eventsOffButton'), callback_data: 'setting:events' }],
-          [{ text: t(settings?.language || 'uz', settings?.autoMuteEnabled === 1 ? 'autoMuteOffButton' : 'autoMuteOnButton'), callback_data: 'setting:autoMute' }],
-        ],
-      });
+      const privateUser = await db.select().from(users).where(eq(users.tgId, sender.id)).get();
+      if (privateUser?.privateStarted !== 1) {
+        return reply(chat.id, t(lang, 'adminOpenPrivateFirst'), message.message_id);
+      }
+      try {
+        await api.sendMessage({
+          chat_id: sender.id,
+          text: t(settings?.language || 'uz', 'adminPrivatePanel', chat.title || 'Guruh'),
+          reply_markup: { inline_keyboard: [
+            [{ text: t(settings?.language || 'uz', 'adminModeration'), callback_data: `adminmenu:${chat.id}:moderation` }],
+            [{ text: t(settings?.language || 'uz', 'adminAutomation'), callback_data: `adminmenu:${chat.id}:automation` }],
+            [{ text: t(settings?.language || 'uz', 'adminWarnings'), callback_data: `adminmenu:${chat.id}:warnings` }],
+            [{ text: t(settings?.language || 'uz', 'adminBack'), callback_data: `adminmenu:${chat.id}:home` }],
+          ] },
+        });
+        return reply(chat.id, t(lang, 'adminPanelSent'), message.message_id);
+      } catch {
+        return reply(chat.id, t(lang, 'adminOpenPrivateFirst'), message.message_id);
+      }
     }
     if (command === '/grouplang') {
       const requested = text.trim().split(/\s+/)[1]?.toLowerCase();
@@ -456,13 +465,7 @@ export default async function (message) {
     if (!await requesterIsChatAdmin(chat.id, sender.id)) {
       return reply(chat.id, t(lang, 'groupAdminOnly'), message.message_id);
     }
-    return reply(chat.id, t(lang, 'groupMenuIntro'), message.message_id, {
-      inline_keyboard: [
-        [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
-        [{ text: t(lang, 'menuStats'), callback_data: 'menu:stats' }, { text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }],
-        [{ text: t(lang, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
-      ],
-    });
+    return reply(chat.id, t(lang, 'adminUseGroupadmin'), message.message_id);
   }
 
 
@@ -479,7 +482,7 @@ export default async function (message) {
     const menuLanguage = languageOf((await db.select().from(groupSettings).where(eq(groupSettings.chatId, chat.id)).get())?.language || lang);
     return reply(chat.id, t(menuLanguage, 'help'), message.message_id, {
       inline_keyboard: [
-        [{ text: t(menuLanguage, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(menuLanguage, 'menuGames'), callback_data: 'menu:games' }],
+        [{ text: t(menuLanguage, 'menuGames'), callback_data: 'menu:games' }],
         [{ text: t(menuLanguage, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(menuLanguage, 'menuStats'), callback_data: 'menu:stats' }],
         [{ text: t(menuLanguage, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(menuLanguage, 'menuHelp'), callback_data: 'menu:help' }],
       ],
