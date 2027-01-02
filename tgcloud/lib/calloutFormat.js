@@ -11,8 +11,8 @@ export function buildCalloutBatch(members) {
   let text = '📣 Guruhga chaqiruv:';
   const entities = [];
   for (const member of members.slice(0, CALLOUT_BATCH_SIZE)) {
-    const name = String(member.firstName || 'A’zo').replace(/[\\r\\n]+/g, ' ').slice(0, 40);
-    text += `\\n\\n🔔 ${name}`;
+    const name = String(member.firstName || 'A’zo').replace(/[\r\n]+/g, ' ').slice(0, 40);
+    text += `\n\n🔔 ${name}`;
     entities.push({
       type: 'text_mention',
       offset: text.length - name.length,
