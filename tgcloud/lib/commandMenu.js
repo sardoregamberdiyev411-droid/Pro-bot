@@ -21,7 +21,7 @@ export const COMMAND_MENU = {
 
 export const ADMIN_COMMAND_MENU = {
   uz: [
-    ['groupadmin', 'Guruhning shaxsiy admin paneli'], ['all', 'Guruhdagi faol a’zolarni chaqirish'],
+    ['groupadmin', 'Guruhning shaxsiy admin paneli'], ['all', 'Guruhdagi barcha tanilgan a’zolarni chaqirish'], ['call', 'So‘nggi 24 soatda faol a’zolarni chaqirish'],
     ['guruh_tili', 'Guruh tilini tanlash: uz, ru, en'],
     ['avtooyin', 'Avtomatik o‘yinlarni yoqish yoki o‘chirish'],
     ['ogohlantir', 'A’zoga ogohlantirish berish'],
@@ -34,7 +34,7 @@ export const ADMIN_COMMAND_MENU = {
     ['guruh_holati', 'Moderatsiya holati'],
   ],
   ru: [
-    ['upravlenie', 'Личная панель управления группой'], ['all', 'Позвать активных участников группы'],
+    ['upravlenie', 'Личная панель управления группой'], ['all', 'Позвать всех известных участников'], ['call', 'Позвать активных за последние 24 часа'],
     ['yazyk_gruppy', 'Язык группы: uz, ru, en'],
     ['avtoigry', 'Включить или выключить автоигры'],
     ['pred', 'Выдать предупреждение участнику'],
@@ -47,7 +47,7 @@ export const ADMIN_COMMAND_MENU = {
     ['status_moder', 'Статус модерации'],
   ],
   en: [
-    ['groupadmin', 'Open the private group admin panel'], ['all', 'Call active group members'],
+    ['groupadmin', 'Open the private group admin panel'], ['all', 'Call all known group members'], ['call', 'Call members active in the last 24 hours'],
     ['grouplanguage', 'Set group language: uz, ru, en'],
     ['autogames', 'Enable or disable automatic games'],
     ['warn', 'Warn a member'],
