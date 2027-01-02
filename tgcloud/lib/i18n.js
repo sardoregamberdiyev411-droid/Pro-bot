@@ -319,6 +319,7 @@ const MESSAGES = {
     activityLeaderboard: (lines) => `📊 Most active group members:\n${lines}`,
     riddleCorrect: (answer) => `Correct! Answer: ${answer}. 🎉`,
     riddleTryAgain: 'Not quite. Reply directly to the bot’s riddle message with your answer.',
+    riddleExpired: '⏳ The riddle expired after 10 minutes. An admin can start a new one.',
     riddleAlreadyScored: 'You have already earned today’s riddle point. Try again tomorrow.',
     riddleNoScores: 'No scores yet. Start with /topishmoq!',
     riddleLeaderboard: (lines) => `🏆 Group riddle leaderboard:\n${lines}`,
