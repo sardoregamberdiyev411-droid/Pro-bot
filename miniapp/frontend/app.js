@@ -1,4 +1,4 @@
-const API_BASE = "http://localhost:4000";
+const API_BASE = window.VIDEO_HUB_API_BASE || "http://localhost:4000";
 const tg = window.Telegram?.WebApp;
 const $ = (selector) => document.querySelector(selector);
 const state = { category: "", query: "", favoritesOnly: false, videos: [], favorites: new Set(), initData: tg?.initData || "" };
