@@ -48,3 +48,10 @@ test('word-chain replies must target the exact current bot prompt message', () =
   assert.equal(isExpectedWordChainReply({ promptMessageId: 0 }, 12345), false);
   assert.equal(isExpectedWordChainReply(null, 12345), false);
 });
+
+test('each language has ten distinct starting words', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const words = Array.from({ length: 10 }, (_, seed) => dailyStartWord(language, seed));
+    assert.equal(new Set(words).size, 10);
+  }
+});
