@@ -12,6 +12,10 @@ Statik fayllarni HTTPS orqali joylashtiring va Telegram bot menyusidagi Web App 
 - To‘lov, obuna, PIN, foydalanuvchi rollari va media URL imzolash bu namunada yo‘q. Ularni server tomonida xavfsiz amalga oshirmasdan ishlab chiqarish muhitiga chiqarmang.
 - Faqat qonuniy tarqatish huquqi mavjud va umumiy auditoriyaga mos videolardan foydalaning.
 
+## Backend bilan integratsiya
+
+Backend uchun tavsiya etilgan endpointlar, Telegram `initData` tekshiruvi va xavfsizlik shartlari [`API.md`](./API.md) faylida hujjatlashtirilgan. Bu hujjat API ishlayapti degani emas; backend hali yozilmagan.
+
 ## Fayllar
 - index.html — sahifa va Telegram SDK ulanishi.
 - styles.css — qoramtir/oranj moslashuvchan interfeys.
