@@ -2,6 +2,7 @@ import { SUPPORTED_LANGUAGES } from './config.js';
 
 const MESSAGES = {
   uz: {
+    ownerRefresh: '🔄 Statistikani yangilash',
     adminOpenPrivateFirst: 'Avval botga shaxsiy chatda /start yozing, keyin /groupadmin buyrug‘ini qayta yuboring.',
     adminPanelSent: 'Admin boshqaruv paneli shaxsiy xabaringizga yuborildi.',
     adminUseGroupadmin: 'Guruh boshqaruvi shaxsiy panelga ko‘chirildi. Admin sifatida /groupadmin buyrug‘ini yuboring.',
@@ -119,6 +120,7 @@ const MESSAGES = {
     stats: (s) => `Bot statistikasi\nFoydalanuvchilar: ${s.users}\nGuruhlar: ${s.groups}\nGuruh xabarlari: ${s.messages}\nOxirgi 7 kunda faol: ${s.active7d}\n30 kundan ortiq nofaol: ${s.inactive30d}\nTillar — O‘zbek: ${s.uz}, Русский: ${s.ru}, English: ${s.en}`, 
   },
   ru: {
+    ownerRefresh: '🔄 Обновить статистику',
     adminOpenPrivateFirst: 'Сначала отправьте боту /start в личном чате, затем повторите /groupadmin.',
     adminPanelSent: 'Панель администратора отправлена вам в личный чат.',
     adminUseGroupadmin: 'Управление группой перенесено в личную панель. Администратор может отправить /groupadmin.',
@@ -236,6 +238,7 @@ const MESSAGES = {
     stats: (s) => `Статистика бота\nПользователи: ${s.users}\nГруппы: ${s.groups}\nСообщения в группах: ${s.messages}\nАктивны за 7 дней: ${s.active7d}\nНеактивны более 30 дней: ${s.inactive30d}\nЯзыки — узбекский: ${s.uz}, русский: ${s.ru}, английский: ${s.en}`, 
   },
   en: {
+    ownerRefresh: '🔄 Refresh statistics',
     adminOpenPrivateFirst: 'First send /start to the bot in a private chat, then repeat /groupadmin.',
     adminPanelSent: 'The admin panel was sent to your private chat.',
     adminUseGroupadmin: 'Group controls have moved to the private panel. Admins can send /groupadmin.',
