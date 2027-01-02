@@ -3,22 +3,25 @@ export const COMMAND_MENU = {
     ['start', 'Botni ishga tushirish'], ['yordam', 'Yordam va umumiy buyruqlar'],
     ['profil', 'Shaxsiy profilingiz'], ['til', 'Tilni tanlash: uz, ru, en'],
     ['sir', 'Yashirin xabar yuborish'], ['qoidalar', 'Guruh odob qoidalari'],
+    ['unreg', 'Ommaviy chaqiruvlardan voz kechish'], ['reg', 'Chaqiruvlarga qayta qo‘shilish'],
   ],
   ru: [
     ['start', 'Запустить бота'], ['pomosh', 'Помощь и общие команды'],
     ['profil', 'Личный профиль'], ['yazyk', 'Выбрать язык: uz, ru, en'],
     ['sekret', 'Отправить скрытое сообщение'], ['pravila', 'Правила общения'],
+    ['unreg', 'Отказаться от массовых упоминаний'], ['reg', 'Снова разрешить упоминания'],
   ],
   en: [
     ['start', 'Start the bot'], ['help', 'Help and general commands'],
     ['profile', 'Your personal profile'], ['language', 'Choose language: uz, ru, en'],
     ['secret', 'Send a hidden group message'], ['rules', 'Group guidelines'],
+    ['unreg', 'Opt out of group callouts'], ['reg', 'Allow group callouts again'],
   ],
 };
 
 export const ADMIN_COMMAND_MENU = {
   uz: [
-    ['groupadmin', 'Guruhning shaxsiy admin paneli'],
+    ['groupadmin', 'Guruhning shaxsiy admin paneli'], ['all', 'Guruhdagi faol a’zolarni chaqirish'],
     ['guruh_tili', 'Guruh tilini tanlash: uz, ru, en'],
     ['avtooyin', 'Avtomatik o‘yinlarni yoqish yoki o‘chirish'],
     ['ogohlantir', 'A’zoga ogohlantirish berish'],
@@ -31,7 +34,7 @@ export const ADMIN_COMMAND_MENU = {
     ['guruh_holati', 'Moderatsiya holati'],
   ],
   ru: [
-    ['upravlenie', 'Личная панель управления группой'],
+    ['upravlenie', 'Личная панель управления группой'], ['all', 'Позвать активных участников группы'],
     ['yazyk_gruppy', 'Язык группы: uz, ru, en'],
     ['avtoigry', 'Включить или выключить автоигры'],
     ['pred', 'Выдать предупреждение участнику'],
@@ -44,7 +47,7 @@ export const ADMIN_COMMAND_MENU = {
     ['status_moder', 'Статус модерации'],
   ],
   en: [
-    ['groupadmin', 'Open the private group admin panel'],
+    ['groupadmin', 'Open the private group admin panel'], ['all', 'Call active group members'],
     ['grouplanguage', 'Set group language: uz, ru, en'],
     ['autogames', 'Enable or disable automatic games'],
     ['warn', 'Warn a member'],
