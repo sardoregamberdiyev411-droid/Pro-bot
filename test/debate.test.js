@@ -19,3 +19,10 @@ test('all supported languages return complete debate sides', () => {
 test('unknown language falls back to Uzbek', () => {
   assert.deepEqual(dailyDebate('xx', 4), dailyDebate('uz', 4));
 });
+
+test('each language has ten distinct debate topics', () => {
+  for (const language of ['uz', 'ru', 'en']) {
+    const topics = Array.from({ length: 10 }, (_, seed) => dailyDebate(language, seed).topic);
+    assert.equal(new Set(topics).size, 10);
+  }
+});
