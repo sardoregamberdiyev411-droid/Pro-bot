@@ -15,6 +15,11 @@ test('each language has a complete, valid Telegram command menu', () => {
     const adminCommands = adminCommandsForLanguage(language);
     assert.ok(adminCommands.some(item => item.command.includes('groupadmin') || item.command === 'upravlenie'));
     assert.ok(adminCommands.some(item => item.command === 'warn' || item.command === 'ogohlantir' || item.command === 'pred'));
+    for (const item of adminCommands) {
+      assert.match(item.command, /^[a-z0-9_]{1,32}$/);
+      assert.ok(item.description.length > 0 && item.description.length <= 256);
+    }
+    assert.ok(!commands.some(item => ['game', 'games', 'faollar', 'activity', 'pulse', 'reyting', 'rating'].includes(item.command)));
   }
 });
 
