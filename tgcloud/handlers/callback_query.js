@@ -239,7 +239,7 @@ export default async function (query) {
   const menuMatch = /^menu:(home|settings|controls|moderation|warnings|automation|games|community|stats|hidden|help)$/.exec(query.data || '');
   if (menuMatch) {
     if (!groupContext) {
-      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'privateOnly'), show_alert: true });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupOnly'), show_alert: true });
       return;
     }
     // Group admin controls are never rendered into a shared group message.
@@ -373,7 +373,7 @@ export default async function (query) {
   const gameMatch = /^game:(quiz|poll|riddle|debate|challenge|joke|chain)$/.exec(query.data || '');
   if (gameMatch) {
     if (!groupContext) {
-      await api.answerCallbackQuery({ callback_query_id: query.id });
+      await api.answerCallbackQuery({ callback_query_id: query.id, text: t(language, 'groupOnly'), show_alert: true });
       return;
     }
     if (!await callbackRequesterIsAdmin(chatId, query.from.id)) {
