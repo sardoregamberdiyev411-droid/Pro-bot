@@ -52,12 +52,12 @@ function adminHomeKeyboard(groupId, lang) {
   ] };
 }
 
-function adminGamesKeyboard(groupId, lang) {
+function adminGamesKeyboard(groupId, lang, hasActiveGame = false) {
   const labels = { quiz:'gameQuiz', poll:'gamePoll', riddle:'gameRiddle', debate:'gameDebate', challenge:'gameChallenge', joke:'gameJoke', chain:'gameChain', detective:'gameDetective', roles:'gameRoles', survival:'gameSurvival', teams:'gameTeams' };
   const kinds = Object.keys(labels);
   const rows = [];
   for (let i = 0; i < kinds.length; i += 2) rows.push(kinds.slice(i, i + 2).map(kind => ({ text:t(lang, labels[kind]), callback_data:`adminmenu:${groupId}:game:${kind}` })));
-  rows.push([{ text:t(lang, 'adminAdvance'), callback_data:`adminmenu:${groupId}:advance` }]);
+  if (hasActiveGame) rows.push([{ text:t(lang, 'adminAdvance'), callback_data:`adminmenu:${groupId}:advance` }]);
   rows.push([{ text:t(lang, 'adminBack'), callback_data:`adminmenu:${groupId}:home` }]);
   return { inline_keyboard: rows };
 }
@@ -286,13 +286,14 @@ export default async function (query) {
       } else if (section === 'advance') {
         const saved=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
         const state=saved?JSON.parse(saved.state):null;
+        if (!state || state.status !== 'active') { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нет активной стратегической игры.':language==='en'?'There is no active strategy game.':'Hozir faol strategik o‘yin yo‘q.',show_alert:true}); return; }
         const updated=resolveGroupGameStage(state);
         if (!updated) { await api.answerCallbackQuery({callback_query_id:query.id,text:language==='ru'?'Нужно минимум два участника, чтобы продолжить.':language==='en'?'At least two members must vote before advancing.':'Keyingi bosqich uchun kamida ikki a’zo ovoz berishi kerak.',show_alert:true}); return; }
         const now=Math.floor(Date.now()/1000);
         await db.update(groupGames).set({state:JSON.stringify(updated),updatedAt:now}).where(eq(groupGames.chatId,groupId)).run();
         const view=renderGroupGame(language,updated);
         if(view && state?.messageId) await api.editMessageText({chat_id:groupId,message_id:state.messageId,text:view.text,reply_markup:{inline_keyboard:view.keyboard}});
-        body=t(language,'menuGames'); keyboard=adminGamesKeyboard(groupId,language);
+        body=t(language,'menuGames'); keyboard=adminGamesKeyboard(groupId,language,updated.status==='active');
       } else if (section === 'stats') {
         const members=await db.select().from(groupMembers).where(eq(groupMembers.chatId,groupId)).orderBy(sql`${groupMembers.messagesCount} DESC, ${groupMembers.lastSeenAt} DESC`).limit(3).all();
         const group=await db.select().from(chats).where(eq(chats.chatId,groupId)).get();
@@ -301,7 +302,10 @@ export default async function (query) {
         body=t(language,'statsGroup',total,group?.messagesCount||0,leaders);
         keyboard={inline_keyboard:[[{text:t(language,'adminBack'),callback_data:`adminmenu:${groupId}:home`}]]};
       } else if (section === 'games') {
-        body=t(language,'gamesInfo'); keyboard=adminGamesKeyboard(groupId,language);
+        const savedGame=await db.select().from(groupGames).where(eq(groupGames.chatId,groupId)).get();
+        let hasActiveGame=false;
+        try { hasActiveGame=JSON.parse(savedGame?.state || 'null')?.status==='active'; } catch { hasActiveGame=false; }
+        body=t(language,'gamesInfo'); keyboard=adminGamesKeyboard(groupId,language,hasActiveGame);
       } else if (section === 'moderation' || section === 'automation') {
         body=section==='moderation'
           ? `${t(language,'adminModeration')}\n\n${language==='ru'?'Модерация удаляет спам и чрезмерно частые сообщения. Фильтр ссылок блокирует любую ссылку; фильтр упоминаний — от 5 упоминаний в одном сообщении. Администраторы исключены из автоматической модерации.':language==='en'?'Moderation deletes spam and rapid flooding. The link filter blocks any link; the mention filter blocks 5 or more mentions in one message. Administrators are excluded from automatic moderation.':'Moderatsiya spam va juda tez yuborilgan xabarlarni o‘chiradi. Havola filtri har qanday havolani, mention filtri esa bitta xabardagi 5 yoki undan ortiq belgilashni bloklaydi. Adminlarga avtomatik moderatsiya qo‘llanmaydi.'}\n\n${t(language,'toggleMod')}: ${settings.moderationEnabled!==0?t(language,'enabled'):t(language,'disabled')}\n${t(language,'toggleLinks')}: ${settings.antiLinksEnabled===1?t(language,'enabled'):t(language,'disabled')}\n${t(language,'toggleMentions')}: ${settings.antiMentionsEnabled===1?t(language,'enabled'):t(language,'disabled')}`
