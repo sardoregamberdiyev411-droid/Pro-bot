@@ -4,12 +4,13 @@ import { users, groupMembers, groupRateLimits } from '../schema.js';
 import { splitCalloutBatches, buildCalloutBatch } from './calloutFormat.js';
 
 const CALLOUT_COOLDOWN_SECONDS = 30 * 60;
-const MEMBER_ACTIVITY_WINDOW_MS = 30 * 86400 * 1000;
+const ONLINE_PROXY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_CALLOUT_MEMBERS = 100;
 
-export async function callGroupMembers(chatId) {
+export async function callGroupMembers(chatId, mode = 'all') {
+  if (!['all', 'active'].includes(mode)) throw new TypeError('Unknown callout mode');
   const now = Math.floor(Date.now() / 1000);
-  const cooldownKey = `callout:${chatId}`;
+  const cooldownKey = `callout:${chatId}:${mode}`;
   const previous = await db.select().from(groupRateLimits).where(eq(groupRateLimits.key, cooldownKey)).get();
   if (previous?.lastWarningAt && now - previous.lastWarningAt < CALLOUT_COOLDOWN_SECONDS) {
     return { ok: false, reason: 'cooldown', remainingSeconds: CALLOUT_COOLDOWN_SECONDS - (now - previous.lastWarningAt) };
@@ -20,11 +21,11 @@ export async function callGroupMembers(chatId) {
     .orderBy(sql`${groupMembers.lastSeenAt} DESC`)
     .limit(500)
     .all();
-  const cutoff = Date.now() - MEMBER_ACTIVITY_WINDOW_MS;
+  const activeCutoff = Date.now() - ONLINE_PROXY_WINDOW_MS;
   const eligible = [];
   for (const member of tracked) {
     const seenAt = member.lastSeenAt ? new Date(member.lastSeenAt).getTime() : 0;
-    if (!seenAt || seenAt < cutoff) continue;
+    if (mode === 'active' && (!seenAt || seenAt < activeCutoff)) continue;
     const profile = await db.select({ calloutOptOut: users.calloutOptOut })
       .from(users).where(eq(users.tgId, member.userId)).get();
     if (profile?.calloutOptOut === 1) continue;
