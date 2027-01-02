@@ -38,7 +38,7 @@ async function settingsFor(chatId) {
 
 function mainKeyboard(lang) {
   return { inline_keyboard: [
-    [{ text: t(lang, 'menuSettings'), callback_data: 'menu:settings' }, { text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
+    [{ text: t(lang, 'menuGames'), callback_data: 'menu:games' }],
     [{ text: t(lang, 'menuCommunity'), callback_data: 'menu:community' }, { text: t(lang, 'menuStats'), callback_data: 'menu:stats' }],
     [{ text: t(lang, 'menuHidden'), callback_data: 'menu:hidden' }, { text: t(lang, 'menuHelp'), callback_data: 'menu:help' }],
   ] };
