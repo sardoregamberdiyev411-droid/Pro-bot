@@ -648,6 +648,8 @@ export default async function (message) {
       ru: await db.$count(users, eq(users.language, 'ru')),
       en: await db.$count(users, eq(users.language, 'en')),
     };
-    return reply(chat.id, t(lang, 'stats', stats));
+    return reply(chat.id, t(lang, 'stats', stats), undefined, {
+      inline_keyboard: [[{ text: t(lang, 'ownerRefresh'), callback_data: 'owner:refresh' }]],
+    });
   }
 }
